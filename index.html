@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style></head><body><title>Tony el Roget</title>
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0a4a82"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Toni el Roget"><style>body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style></head><body><title>Toni el Roget</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -109,6 +109,8 @@ table{border-collapse:collapse;width:100%}
 .pill{font-size:12px;font-weight:600;padding:2px 8px;border-radius:20px;white-space:nowrap}
 .pill.pendiente{background:#fff3cd;color:#7a5600}.pill.aceptado{background:#d8f3e3;color:#155c34}.pill.rechazado{background:#fde2e0;color:#8c1d18}.pill.emitida{background:#dbeafe;color:#0a4a82}.pill.cobrada{background:#d8f3e3;color:#155c34}
 .badge{background:#e8874d;color:#fff;border-radius:20px;font-size:12px;padding:1px 7px;margin-left:4px}
+.pill.rectificada{background:#fde2e0;color:#8c1d18}
+.locked .lines input,.locked .lines select{background:transparent;border-color:transparent}
 .pill.facturado{background:#dbeafe;color:#0a4a82}
 .aviso{background:var(--cuBg);border:1px solid color-mix(in srgb,var(--cu) 40%,transparent);border-radius:12px;padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
 .aviso b{color:var(--cu)}
@@ -164,7 +166,7 @@ table{border-collapse:collapse;width:100%}
   <div class="wrap">
     <div class="top">
       <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 14h22a8 8 0 0 1 8 8v14" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><rect x="2" y="9" width="8" height="10" rx="2" fill="#e8874d"/><rect x="31" y="33" width="10" height="7" rx="2" fill="#e8874d"/><path d="M36 43c0 2.5-1.5 4-3 4s-3-1.5-3-4 3-6 3-6 3 3.5 3 6z" fill="#7cc4ff" transform="translate(3 -2)"/></svg>
-      <div><h1>Tony el Roget</h1><div class="sub" id="empresaSub"></div></div>
+      <div><h1>Toni el Roget</h1><div class="sub" id="empresaSub"></div></div>
     </div>
     <nav id="nav">
       <button data-v="doc">Nuevo documento</button>
@@ -195,6 +197,8 @@ table{border-collapse:collapse;width:100%}
     <label for="cDir">Dirección de la obra / cliente</label><div class="mic-in"><input id="cDir" data-k="dir"><button class="btn micb" data-mic="cDir" title="Dictar dirección"></button></div>
     <div class="f2">
       <div><label for="cPob">CP y población</label><div class="mic-in"><input id="cPob" data-k="pob"><button class="btn micb" data-mic="cPob" title="Dictar población"></button></div></div>
+      <div><label for="cMail">Email</label><input id="cMail" data-k="email" type="email" inputmode="email" autocomplete="off"></div>
+      <div style="align-self:end"><label class="chk" for="cMkt" style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px;margin:8px 0"><input type="checkbox" id="cMkt" style="width:22px;height:22px;flex:none">Acepta recibir ofertas y novedades</label></div>
       <div><label for="cTel">Teléfono</label><div class="mic-in"><input id="cTel" data-k="tel" inputmode="tel"><button class="btn micb" data-mic="cTel" title="Dictar teléfono"></button></div></div>
     </div>
        </div>
@@ -234,7 +238,14 @@ table{border-collapse:collapse;width:100%}
       <div><div class="k">Obra</div><div class="v" id="mDir">—</div></div>
       <div><label for="dFecha" style="margin:0">Fecha</label><input type="date" id="dFecha" style="padding:4px 6px"></div>
     </div>
+    <div class="sh-meta" id="metaFac">
+      <div><label for="dFop" style="margin:0">Fecha del trabajo</label><input type="date" id="dFop" style="padding:4px 6px"></div>
+      <div><label for="dPago" style="margin:0">Forma de pago</label><select id="dPago" style="padding:5px 6px"><option>Transferencia</option><option>Bizum</option><option>Efectivo</option><option>Tarjeta</option><option>Domiciliación</option></select></div>
+      <div><label for="dVenc" style="margin:0">Vencimiento</label><select id="dVenc" style="padding:5px 6px"><option value="0">Al contado</option><option value="15">15 días</option><option value="30">30 días</option><option value="60">60 días</option></select></div>
+      <div id="rectBox" hidden style="grid-column:1/-1"><label for="dMotivo" style="margin:0">Motivo de la rectificación (obligatorio)</label><input id="dMotivo" placeholder="Ej.: error en el precio de la mano de obra"></div>
+    </div>
     <div class="sh-body">
+     <div class="aviso" id="lockBox" hidden style="margin:0 0 10px"><span style="flex:1 1 240px">Factura emitida: por ley no se puede modificar ni borrar. Si hay un error, haz una <b>factura rectificativa</b>.</span><button class="btn s cu" id="bRect">Hacer rectificativa</button></div>
      <div class="scroll"><table class="lines"><thead><tr><th>Concepto</th><th>Cant.</th><th class="hd">Ud.</th><th>Precio €</th><th class="hd">Dto %</th><th style="text-align:right">Importe</th><th></th></tr></thead><tbody id="tLines"></tbody></table></div>
      <div class="addbar">
        <input id="catIn" list="matlist" placeholder="Buscar en el catálogo de materiales…">
@@ -247,7 +258,7 @@ table{border-collapse:collapse;width:100%}
         <div class="row"><input id="aj" type="number" step="0.5" inputmode="decimal"><select id="ajT" style="max-width:90px"><option value="%">%</option><option value="€">€</option></select></div>
         <div class="quick"><button class="btn s" data-q="-10">−10 %</button><button class="btn s" data-q="-5">−5 %</button><button class="btn s" data-q="0">Sin ajuste</button><button class="btn s" data-q="5">+5 %</button><button class="btn s" data-q="10">+10 %</button><button class="btn s" id="bRed">Redondear total</button></div>
         <div class="f2" style="margin-top:6px">
-          <div><label for="iva">IVA</label><select id="iva"><option value="21">21 % general</option><option value="10">10 % reparación vivienda</option><option value="0">Exento / ISP</option></select></div>
+          <div><label for="iva">IVA</label><select id="iva"><option value="21">21 % general</option><option value="10">10 % reparación vivienda</option><option value="0">0 % · inversión del sujeto pasivo</option></select></div>
           <div><label for="irpf">Retención IRPF</label><select id="irpf"><option value="0">Sin retención</option><option value="1">1 % (módulos, a empresa)</option><option value="7">7 %</option><option value="15">15 %</option></select></div>
         </div>
         <div class="ivahint" id="ivaHint"></div>
@@ -273,13 +284,20 @@ table{border-collapse:collapse;width:100%}
 
 <!-- ============ DOCUMENTOS ============ -->
 <section id="v-docs" hidden>
+ <div class="card" style="border:2px solid var(--cu)">
+  <h2 style="margin-bottom:4px">Enviar el día a la auxiliar</h2>
+  <p class="hint" style="margin:0 0 10px">Un Excel con las facturas y sus líneas (para el programa de facturación), cobros, presupuestos, albaranes, clientes y la lista de marketing.</p>
+  <div class="row" style="flex-wrap:wrap"><select id="cieSel" aria-label="Qué enviar" style="flex:1 1 220px"><option value="nuevo">Lo nuevo desde el último envío</option><option value="hoy">Solo lo de hoy</option><option value="mes">Todo este mes</option><option value="all">Todo</option></select>
+  <button class="btn cu" id="bCierre" style="flex:1 1 220px">Enviar Excel a la auxiliar</button></div>
+  <p class="hint" id="cieInfo"></p>
+ </div>
  <div class="card">
-  <div class="toolbar"><h2 style="margin:0;flex:1">Presupuestos, albaranes y facturas</h2><input id="qDocs" placeholder="Buscar cliente o número"><select id="fDocs" style="max-width:180px"><option value="">Todos</option><option value="P">Presupuestos</option><option value="A">Albaranes</option><option value="F">Facturas</option></select></div>
+  <div class="toolbar"><h2 style="margin:0;flex:1">Presupuestos, albaranes y facturas</h2><input id="qDocs" placeholder="Buscar cliente o número"><select id="fDocs" style="max-width:180px"><option value="">Todos</option><option value="P">Presupuestos</option><option value="A">Albaranes</option><option value="F">Facturas</option><option value="R">Rectificativas</option></select></div>
   <div class="card" style="background:var(--field)">
    <b>Pasar al programa de facturación (EASY-FAC u otro)</b>
    <div class="row" style="flex-wrap:wrap;margin-top:8px">
     <select id="expPer" aria-label="Periodo" style="flex:1 1 150px"><option value="all">Todo</option><option value="mes">Este mes</option><option value="tri">Este trimestre</option><option value="ano">Este año</option></select>
-    <select id="expFmt" aria-label="Formato" style="flex:2 1 260px"><option value="xlsx">Excel completo (todas las hojas)</option><option value="cab">CSV · Facturas (cabecera)</option><option value="lin">CSV · Líneas de factura</option><option value="cli">CSV · Clientes</option><option value="art">CSV · Artículos</option></select>
+    <select id="expFmt" aria-label="Formato" style="flex:2 1 260px"><option value="xlsx">Excel completo (todas las hojas)</option><option value="cab">CSV · Facturas (cabecera)</option><option value="lin">CSV · Líneas de factura</option><option value="asi">CSV · Asientos contables</option><option value="cli">CSV · Clientes</option><option value="mkt">CSV · Marketing (clientes que aceptan)</option><option value="art">CSV · Artículos</option></select>
     <button class="btn p" id="bXlsx">Exportar</button></div>
    <p class="hint">Formato estándar de importación: facturas en una hoja y sus líneas en otra, unidas por Serie + Número. El CSV va separado por punto y coma, con coma decimal y fechas dd/mm/aaaa, como lo leen los programas españoles. Al importar, el programa te pide qué columna es cada dato.</p>
   </div>
@@ -307,8 +325,8 @@ table{border-collapse:collapse;width:100%}
 <section id="v-clientes" hidden>
  <div class="card">
   <div class="toolbar"><h2 style="margin:0;flex:1">Clientes</h2><input id="qCli" placeholder="Buscar"><button class="btn p" id="bCliXls">Clientes a Excel</button><button class="btn" id="bCliCsv">Clientes a CSV</button></div>
-  <div class="scroll"><table class="list stack"><thead><tr><th>Nombre</th><th>NIF</th><th>Dirección</th><th>Teléfono</th><th></th></tr></thead><tbody id="tCli"></tbody></table></div>
-  <p class="hint">Se guardan solos al guardar un documento.</p>
+  <div class="scroll"><table class="list stack"><thead><tr><th>Nombre</th><th>NIF</th><th>Dirección</th><th>Teléfono</th><th>Email</th><th>Publicidad</th><th></th></tr></thead><tbody id="tCli"></tbody></table></div>
+  <p class="hint">Se guardan solos al guardar un documento. Solo los clientes con «Publicidad: Sí» pueden recibir ofertas por WhatsApp, email o redes (lo exige la protección de datos). Pídeles permiso al hacer el trabajo.</p>
  </div>
 </section>
 
@@ -338,7 +356,7 @@ table{border-collapse:collapse;width:100%}
   <h2>Mis datos de autónomo</h2>
   <div class="f2">
    <div><label for="gNom">Nombre comercial</label><input id="gNom" data-g="nom"></div>
-   <div><label for="gTit">Titular</label><input id="gTit" data-g="tit"></div>
+   <div><label for="gTit">Nombre y apellidos del titular (obligatorio en factura)</label><input id="gTit" data-g="tit"></div>
    <div><label for="gNif">NIF</label><input id="gNif" data-g="nif"></div>
    <div><label for="gTel">Teléfono</label><input id="gTel" data-g="tel"></div>
    <div><label for="gDir">Dirección</label><input id="gDir" data-g="dir"></div>
@@ -347,6 +365,8 @@ table{border-collapse:collapse;width:100%}
    <div><label for="gVal">Validez presupuesto (días)</label><input id="gVal" data-g="val" type="number"></div>
    <div><label for="gHora">Precio hora mano de obra €</label><input id="gHora" data-g="hora" type="number" step="0.5"></div>
    <div><label for="gDes">Desplazamiento €</label><input id="gDes" data-g="des" type="number" step="0.5"></div>
+   <div><label for="gAux">Nombre de la auxiliar</label><input id="gAux" data-g="aux"></div>
+   <div><label for="gAuxTel">Móvil de la auxiliar (WhatsApp)</label><input id="gAuxTel" data-g="auxTel" inputmode="tel"></div>
    <div><label for="gCada">Avisarme de cobros pendientes cada</label><select id="gCada"><option value="10">10 días</option><option value="15">15 días</option><option value="7">7 días</option><option value="30">30 días</option></select></div>
    <div><label for="gMar">Margen sobre coste %</label><input id="gMar" data-g="mar" type="number"></div>
   </div>
@@ -374,7 +394,15 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const eur=n=>(+n||0).toLocaleString('es-ES',{style:'currency',currency:'EUR'});
 const r2=n=>Math.round((+n||0)*100)/100;
 const today=()=>new Date().toISOString().slice(0,10);
-const TIP={P:'Presupuesto',A:'Albarán',F:'Factura'};
+const TIP={P:'Presupuesto',A:'Albarán',F:'Factura',R:'Factura rectificativa'};
+const esFac=d=>d.tipo==='F'||d.tipo==='R';
+const addDias=(f,n)=>{const d=new Date(f+'T12:00');d.setDate(d.getDate()+(+n||0));return d.toISOString().slice(0,10)};
+function nifOk(n){n=String(n||'').toUpperCase().replace(/[\s.-]/g,'');const L='TRWAGMYFPDXBNJZSQVHLCKE';let m;
+ if(m=n.match(/^(\d{8})([A-Z])$/))return L[+m[1]%23]===m[2];
+ if(m=n.match(/^([XYZ])(\d{7})([A-Z])$/))return L[+('XYZ'.indexOf(m[1])+m[2])%23]===m[3];
+ if(m=n.match(/^([ABCDEFGHJNPQRSUVW])(\d{7})([0-9A-J])$/)){let t=0;[...m[2]].forEach((ch,i)=>{let x=+ch;if(i%2===0){x*=2;t+=Math.floor(x/10)+x%10}else t+=x});const c=(10-t%10)%10;return m[3]===String(c)||m[3]==='JABCDEFGHI'[c]}
+ return false}
+const esEmpresa=n=>/^[ABCDEFGHJNPQRSUVW]/i.test(String(n||'').trim());
 const dias=d=>Math.floor((Date.now()-new Date(d+'T12:00').getTime())/864e5);
 const fdate=d=>d?d.split('-').reverse().join('/'):'';
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
@@ -402,21 +430,21 @@ const MATS=[["TUB-MC16","Tubería multicapa 16 mm","m",1.55,0],["TUB-MC20","Tube
  ["SM-1016","Tubería multicapa 16 mm","m",1.49,1],["SM-2110","Tubo PVC evacuación 110 mm","m",5.95,1],["SM-3001","Grifo monomando lavabo","ud",39.90,1],["SM-3002","Grifo monomando fregadero","ud",55,1],["SM-3003","Grifo monomando bidé","ud",40.50,1],["SM-3010","Grifo termostático ducha","ud",107,1],["SM-4001","Sifón botella lavabo","ud",9.20,1],["SM-4002","Válvula desagüe lavabo","ud",7.25,1],["SM-5001","Mecanismo cisterna doble descarga","ud",23.70,1],["SM-6001","Inodoro completo con cisterna","ud",155,1],["SM-6010","Lavabo porcelana 60 cm","ud",62,1],["SM-7001","Plato de ducha resina 120x80","ud",181,1],["SM-7010","Mampara de ducha 120 cm","ud",237,1],["SM-8030","Arqueta registro 30x30","ud",28,1],
  ["EF-SUM075","Bomba sumergible aguas residuales 0,75 kW","ud",265,2],["EF-ACH050","Bomba de achique aguas limpias 0,5 kW","ud",118,2],["EF-GP1CV","Grupo de presión 1 CV con calderín 24 L","ud",390,2],["EF-DEP1000","Depósito de agua 1000 L","ud",210,2],["EF-PRESO","Presostato electrónico","ud",72,2],["EF-CIRC","Bomba circuladora calefacción 25-60","ud",145,2],["EF-CAL24","Calderín de membrana 24 L","ud",48,2],["EF-VR1","Válvula de retención 1\"","ud",9.60,2],["EF-FLOT","Interruptor de boya (flotador)","ud",19.50,2]
 ].map(([cod,desc,ud,coste,p])=>({cod,desc,ud,coste,prov:PROVS[p],pvp:Math.round(coste*135)/100}));
-const CFG={nom:"Fontanería Toni Gandia",tit:"Toni",nif:"20123456L",tel:"652 828 999",dir:"C/ Major 12, 46700 Gandia",mail:"fontaneria.tony@example.com",iban:"ES00 0000 0000 0000 0000 0000",val:30,hora:38,des:25,mar:35,provs:PROVS,pref:'barato'};
+const CFG={nom:"Fontanería Toni Gandia",tit:"Toni",nif:"20123456L",tel:"652 828 999",dir:"C/ Major 12, 46700 Gandia",mail:"fontaneria.toni@example.com",iban:"ES00 0000 0000 0000 0000 0000",val:30,hora:38,des:25,mar:35,provs:PROVS,pref:'barato'};
 const ago=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10);
 const ml=(desc,q)=>{const a=MATS.filter(m=>m.desc===desc);const m=a.reduce((x,y)=>y.pvp<x.pvp?y:x);return{c:m.desc,q,ud:m.ud,p:m.pvp,d:0,m:1,prov:m.prov,cod:m.cod,coste:m.coste}};
 const mo=h=>({c:'Mano de obra',q:h,ud:'h',p:38,d:0,m:0}),dsp=()=>({c:'Desplazamiento',q:1,ud:'ud',p:25,d:0,m:0});
 const DEMO_CLI=[
- {nombre:'Laura Pérez Gómez',nif:'12345678Z',dir:'Av. República Argentina 8, 3º',pob:'46701 Gandia',tel:'611 555 210'},
+ {mkt:true,mktFecha:ago(2),email:'laura.perez@example.com',nombre:'Laura Pérez Gómez',nif:'12345678Z',dir:'Av. República Argentina 8, 3º',pob:'46701 Gandia',tel:'611 555 210'},
  {nombre:'Andrés Soler Climent',nif:'48555123F',dir:'C/ Sant Francesc de Borja 31',pob:'46701 Gandia',tel:'622 555 318'},
- {nombre:'Comunidad de Propietarios Edificio Sol',nif:'H98555401',dir:'C/ del Mar 14',pob:'46730 Grau de Gandia',tel:'962 555 400'},
- {nombre:'Bar La Plaça SL',nif:'B98555210',dir:'Plaça Major 3',pob:'46700 Gandia',tel:'962 555 117'},
+ {nombre:'Comunidad de Propietarios Edificio Sol',nif:'H98555402',dir:'C/ del Mar 14',pob:'46730 Grau de Gandia',tel:'962 555 400'},
+ {mkt:true,mktFecha:ago(43),email:'info@barlaplaca.example.com',nombre:'Bar La Plaça SL',nif:'B98555212',dir:'Plaça Major 3',pob:'46700 Gandia',tel:'962 555 117'},
  {nombre:'Marta Ferrando Sanchis',nif:'20555874S',dir:'C/ Pare Fullana 12, 1º',pob:'46760 Tavernes de la Valldigna',tel:'633 555 742'},
  {nombre:'Vicent Peiró Mascarell',nif:'73555261L',dir:'C/ Major 45',pob:'46720 Vilallonga',tel:'644 555 129'},
- {nombre:'Restaurante Mar Blau SL',nif:'B98555333',dir:'Passeig Marítim Neptú 60',pob:'46730 Grau de Gandia',tel:'962 555 880'},
- {nombre:'Carmen Llorca Pons',nif:'19555430W',dir:'C/ Sant Pere 7',pob:'46780 Oliva',tel:'655 555 403'},
+ {mkt:true,mktFecha:ago(9),email:'reservas@marblau.example.com',nombre:'Restaurante Mar Blau SL',nif:'B98555337',dir:'Passeig Marítim Neptú 60',pob:'46730 Grau de Gandia',tel:'962 555 880'},
+ {mkt:true,mktFecha:ago(25),email:'carmenllorca@example.com',nombre:'Carmen Llorca Pons',nif:'19555430W',dir:'C/ Sant Pere 7',pob:'46780 Oliva',tel:'655 555 403'},
  {nombre:'Josep Martínez Ribes',nif:'29555617L',dir:'C/ Doctor Fleming 22',pob:'46702 Gandia',tel:'666 555 951'},
- {nombre:'Inmobiliaria Safor SL',nif:'B98555777',dir:'Av. Alacant 15',pob:'46702 Gandia',tel:'962 555 060'}];
+ {nombre:'Inmobiliaria Safor SL',nif:'B98555774',dir:'Av. Alacant 15',pob:'46702 Gandia',tel:'962 555 060'}];
 const ejemploDocs=()=>{const C=DEMO_CLI,doc=(tipo,num,dd,ci,nota,L,o={})=>({id:uid(),tipo,num,fecha:ago(dd),estado:tipo==='F'?'emitida':'pendiente',cli:{...C[ci]},nota,L,aj:0,ajT:'%',iva:21,irpf:0,avisos:[],...o});
  const pR=doc('P','P2026-0007',9,6,'Renovación de la instalación de agua de la cocina del restaurante.',[ml('Tubería multicapa 20 mm',30),ml('Llave de esfera 1"',3),ml('Grifo monomando fregadero',2),mo(6),dsp()],{estado:'aceptado'});
  const fR=doc('F','F2026-0012',3,6,pR.nota,pR.L.map(l=>({...l})),{ref:'P2026-0007'});pR.fid=fR.id;
@@ -439,6 +467,7 @@ function fresh(){const docs=ejemploDocs();return{cfg:{...CFG},mats:MATS.map(m=>(
 try{S=JSON.parse(localStorage.getItem('fontanero.v1'))}catch(e){}
 if(!S||!S.mats)S=fresh();
 if(!S.cfg.cada)S.cfg.cada=15;
+if(S.cfg.mail==='fontaneria.tony@example.com')S.cfg.mail=CFG.mail;
 if(S.cfg.nom==='Fontanería Martí'||S.cfg.nom==='Fontanería Tony'){S.cfg.nom=CFG.nom;S.cfg.tit=CFG.tit;S.cfg.tel=CFG.tel;S.cfg.mail=CFG.mail}
 /* demo de 10 clientes: sustituye a la demo antigua si no se ha usado */
 if(!S.demoV){const viejos=['P2026-0007','F2026-0010','F2026-0011','F2026-0012'];if(S.docs.every(d=>viejos.includes(d.num))){const f=fresh();S.docs=f.docs;S.clis=f.clis;S.seq=f.seq}S.demoV=2}
@@ -448,7 +477,7 @@ const pick=list=>{if(!list.length)return null;const cheap=list.reduce((a,b)=>b.p
 const altsOf=desc=>S.mats.filter(m=>norm(m.desc)===norm(desc));
 const fromMat=(m,q=1,ud)=>({c:m.desc,q,ud:ud||m.ud,p:m.pvp,d:0,m:1,prov:m.prov,cod:m.cod,coste:m.coste});
 const save=()=>{try{localStorage.setItem('fontanero.v1',JSON.stringify(S))}catch(e){}try{updBadge()}catch(e){}};
-const blank=()=>({id:null,tipo:'P',num:'',fecha:today(),estado:'pendiente',cli:{},nota:'',L:[],aj:0,ajT:'%',iva:21,irpf:0});
+const blank=()=>({id:null,tipo:'P',num:'',fecha:today(),fop:'',fpago:'Transferencia',venc:15,estado:'pendiente',cli:{},nota:'',L:[],aj:0,ajT:'%',iva:21,irpf:0});
 let D=JSON.parse(JSON.stringify(S.docs.find(d=>d.tipo==='P')||blank()));
 let fotos=[]; // {blob,url,kind}
 
@@ -463,13 +492,17 @@ function renderDoc(){
  $('#shTit').textContent=TIP[D.tipo];
  $('#shNum').textContent=D.num?`Nº ${D.num}${D.ref?' · según '+D.ref:''}`:'Sin guardar · el número se asigna al guardar';
  $$('.tipo button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===D.tipo));
- for(const el of $$('[data-k]'))el.value=D.cli[el.dataset.k]||'';
+ for(const el of $$('[data-k]'))el.value=D.cli[el.dataset.k]||'';$('#cMkt').checked=!!D.cli.mkt;
  $('#nota').value=D.nota||'';$('#dFecha').value=D.fecha;$('#aj').value=D.aj||'';$('#ajT').value=D.ajT;$('#iva').value=D.iva;$('#irpf').value=D.irpf;
  $('#tLines').innerHTML=D.L.length?D.L.map(lineRow).join(''):'<tr><td colspan="7" class="hint" style="padding:18px 4px">Sin líneas todavía. Dicta los materiales, lee un parte o busca en el catálogo.</td></tr>';
  const p=D.tipo==='P',a=D.tipo==='A';$('#bConv').hidden=!((p||a)&&D.id&&!D.fid&&D.estado!=='rechazado');$('#bConv').textContent=a?'Hacer factura de este albarán':'Aceptado: hacer factura';$('#bRech').hidden=!(p&&D.id&&D.estado==='pendiente');
- $('#docState').textContent=D.id?(D.tipo!=='F'?`Estado: ${D.estado}${D.fid?' · ya facturado':''}`:`Factura ${D.estado}${D.cobro?' el '+fdate(D.cobro):''}`):'';
- renderCli();renderTot();
+ $('#docState').textContent=D.id?(!esFac(D)?`Estado: ${D.estado}${D.fid?' · ya facturado':''}`:`${TIP[D.tipo]} ${D.estado}${D.cobro?' el '+fdate(D.cobro):''}${D.ref&&D.tipo==='R'?' · rectifica la '+D.ref:''}`):'';
+ $('#dFop').value=D.fop||D.fecha;$('#dPago').value=D.fpago||'Transferencia';$('#dVenc').value=String(D.venc??15);$('#rectBox').hidden=D.tipo!=='R';$('#dMotivo').value=D.motivo||'';
+ aplicarBloqueo();renderCli();renderTot();
 }
+const bloqueado=()=>!!(D.id&&esFac(D));
+function aplicarBloqueo(){const b=bloqueado();$('#sheet').classList.toggle('locked',b);$('#lockBox').hidden=!(b&&D.tipo==='F'&&D.estado!=='rectificada');
+ $$('#v-doc input,#v-doc textarea,#v-doc select,#v-doc .addbar button,#v-doc .quick button,#v-doc .micb,#bigMic,#bLeer,#tLines .del').forEach(el=>{if(el.id==='cliSel'||el.closest('.acts'))return;el.disabled=b})}
 function renderCli(){$('#mCli').textContent=D.cli.nombre||'—';$('#mNif').textContent=D.cli.nif||'—';$('#mDir').textContent=[D.cli.dir,D.cli.pob].filter(Boolean).join(', ')||'—'}
 function renderTot(){const t=calc(D);
  $('#tot').innerHTML=`<div><span>Suma</span><span>${eur(t.sub)}</span></div>${t.aj?`<div><span>Ajuste ${D.ajT==='%'?esc(D.aj)+' %':''}</span><span>${eur(t.aj)}</span></div>`:''}<div><span>Base imponible</span><span>${eur(t.base)}</span></div><div><span>IVA ${D.iva} %</span><span>${eur(t.iva)}</span></div>${D.irpf?`<div><span>Retención IRPF ${D.irpf} %</span><span>−${eur(t.irpf)}</span></div>`:''}<div class="big"><span>Total</span><span>${eur(t.tot)}</span></div>`;
@@ -489,10 +522,15 @@ $('#catIn').addEventListener('change',e=>{const v=e.target.value;const m=pick(al
 $('#bMo').onclick=()=>addLine({c:'Mano de obra',q:1,ud:'h',p:S.cfg.hora,m:0});
 $('#bDes').onclick=()=>addLine({c:'Desplazamiento',q:1,ud:'ud',p:S.cfg.des,m:0});
 $('#bLib').onclick=()=>{addLine({c:'',q:1,ud:'ud',p:0,m:0});$('#tLines tr:last-child input').focus()};
-function addLine(l){D.L.push({d:0,...l});renderDoc()}
+function addLine(l){if(bloqueado()){toast('Factura emitida: no se puede modificar');return}D.L.push({d:0,...l});renderDoc()}
 $$('[data-k]').forEach(el=>el.addEventListener('input',()=>{D.cli[el.dataset.k]=el.value;renderCli();renderTot()}));
+$('#cMkt').onchange=e=>{D.cli.mkt=e.target.checked;D.cli.mktFecha=e.target.checked?today():''};
 $('#nota').oninput=e=>{D.nota=e.target.value;renderTot()};
 $('#dFecha').onchange=e=>D.fecha=e.target.value;
+$('#dFop').onchange=e=>D.fop=e.target.value===D.fecha?'':e.target.value;
+$('#dPago').onchange=e=>{D.fpago=e.target.value;renderTot()};
+$('#dVenc').onchange=e=>D.venc=+e.target.value;
+$('#dMotivo').oninput=e=>D.motivo=e.target.value;
 $('#aj').oninput=e=>{D.aj=+e.target.value||0;renderTot()};
 $('#ajT').onchange=e=>{D.ajT=e.target.value;renderTot()};
 $('#iva').onchange=e=>{D.iva=+e.target.value;renderTot()};
@@ -507,13 +545,25 @@ function renderCliSel(){$('#cliSel').innerHTML='<option value="">Cliente guardad
 function nextNum(t){S.seq[t]=(S.seq[t]||0)+1;return `${t}${new Date().getFullYear()}-${String(S.seq[t]).padStart(4,'0')}`}
 function storeCli(){const c=D.cli;if(!c.nombre)return;const i=S.clis.findIndex(x=>(c.nif&&x.nif===c.nif)||norm(x.nombre)===norm(c.nombre));if(i>=0)S.clis[i]={...S.clis[i],...c};else S.clis.push({...c})}
 function guardar(){if(!D.L.length){toast('Añade al menos una línea');return false}
- if(D.tipo==='F'&&(!D.cli.nombre||!D.cli.nif)){toast('Una factura necesita nombre y NIF del cliente');return false}
+ if(bloqueado()){toast('Factura emitida: no se modifica. Si hay un error, haz una rectificativa.');return false}
+ if(esFac(D)){const c=D.cli,f=[];if(!c.nombre)f.push('nombre');if(!c.nif)f.push('NIF');if(!c.dir)f.push('dirección');if(!c.pob)f.push('CP y población');
+  if(f.length){toast('Para facturar falta del cliente: '+f.join(', '));return false}
+  if(D.tipo==='R'&&!(D.motivo||'').trim()){toast('Escribe el motivo de la rectificación');$('#dMotivo').focus();return false}
+  if(!(S.cfg.tit||'').trim().includes(' ')){toast('Pon tu nombre y apellidos completos en «Mis datos» (obligatorio en factura)')}
+  const av=[];if(!nifOk(c.nif))av.push('el NIF del cliente no parece correcto');const t=calc(D);
+  if(D.iva===10&&esEmpresa(c.nif))av.push('el IVA del 10 % de reparación de vivienda es solo para particulares');
+  if(D.iva===10&&t.pm>0.4)av.push('los materiales pasan del 40 %: no aplica el 10 %');
+  if(D.fpago==='Efectivo'&&Math.abs(t.tot)>=1000)av.push('no se pueden cobrar 1.000 € o más en efectivo');
+  if(av.length){if(guardar.aviso!==D.id+av.join()){guardar.aviso=D.id+av.join();toast('Revisa: '+av.join('; ')+'. Pulsa Guardar otra vez para guardar igualmente.');return false}}}
+ D.mod=new Date().toISOString();if(!D.id&&D.tipo==='R'&&D.ref){const o=S.docs.find(x=>x.num===D.ref);if(o){o.estado='rectificada';o.mod=D.mod}}
  if(!D.id){D.id=uid();D.num=nextNum(D.tipo);S.docs.unshift(JSON.parse(JSON.stringify(D)))}else{const i=S.docs.findIndex(x=>x.id===D.id);S.docs[i]=JSON.parse(JSON.stringify(D))}
  storeCli();save();renderDoc();renderCliSel();toast(`${TIP[D.tipo]} ${D.num} guardado`);return true}
 $('#bSave').onclick=guardar;
 $('#bConv').onclick=()=>{if(!guardar())return;if(!D.cli.nif){toast('Falta el NIF del cliente para facturar');$('#cNif').focus();return}
- const p=S.docs.find(x=>x.id===D.id);p.estado=p.tipo==='A'?'facturado':'aceptado';const f={...JSON.parse(JSON.stringify(p)),id:uid(),tipo:'F',num:nextNum('F'),fecha:today(),estado:'emitida',ref:p.num,cobro:null,avisos:[]};p.fid=f.id;S.docs.unshift(f);save();D=JSON.parse(JSON.stringify(f));renderDoc();toast('Factura '+f.num+' creada desde '+p.num)};
-$('#bRech').onclick=()=>{const p=S.docs.find(x=>x.id===D.id);p.estado=D.estado='rechazado';save();renderDoc();toast('Presupuesto marcado como rechazado: no se factura')};
+ const p=S.docs.find(x=>x.id===D.id);p.estado=p.tipo==='A'?'facturado':'aceptado';const f={...JSON.parse(JSON.stringify(p)),id:uid(),tipo:'F',num:nextNum('F'),fecha:today(),estado:'emitida',ref:p.num,cobro:null,avisos:[],mod:new Date().toISOString()};p.mod=f.mod;p.fid=f.id;S.docs.unshift(f);save();D=JSON.parse(JSON.stringify(f));renderDoc();toast('Factura '+f.num+' creada desde '+p.num)};
+$('#bRect').onclick=()=>{const o=JSON.parse(JSON.stringify(D));D={...o,id:null,tipo:'R',num:'',fecha:today(),fop:o.fop||o.fecha,estado:'emitida',ref:o.num,refFecha:o.fecha,motivo:'',fid:null,cobro:null,avisos:[],mod:null,
+ L:o.L.map(l=>({...l,q:-Math.abs(+l.q||0)})),aj:o.ajT==='€'?-(+o.aj||0):o.aj};renderDoc();scrollTo({top:0,behavior:'smooth'});toast('Rectificativa con importes en negativo: escribe el motivo y guarda. Luego haz la factura correcta.')};
+$('#bRech').onclick=()=>{const p=S.docs.find(x=>x.id===D.id);p.estado=D.estado='rechazado';p.mod=new Date().toISOString();save();renderDoc();toast('Presupuesto marcado como rechazado: no se factura')};
 $('#bNew').onclick=()=>{D=blank();fotos=[];renderFotos();$('#log').innerHTML='';renderDoc();scrollTo({top:0,behavior:'smooth'})};
 
 /* ---------- voz ---------- */
@@ -540,7 +590,7 @@ function matchMat(txt,prov){const tk=norm(txt).split(/[^a-z0-9]+/).filter(w=>w&&
 /* «… de Efiser», «… en Martínez»: fuerza ese proveedor */
 const GEN=new Set(['saneamientos','bombeo','fontaneria','suministros']);
 function provEn(p){for(const pv of S.cfg.provs){for(const w of norm(pv).split(/[^a-z0-9]+/)){if(w.length<5||GEN.has(w))continue;const re=new RegExp('\\s*\\b(?:de|en|a|del)?\\s*'+w+'\\b[a-z ]*$');if(re.test(p))return[pv,p.replace(re,'').trim()];const re2=new RegExp('\\b'+w+'\\b');if(re2.test(p))return[pv,p.replace(re2,'').replace(/\s+/g,' ').trim()]}}return[null,p]}
-function procesarMateriales(text){const added=[];
+function procesarMateriales(text){if(bloqueado()){toast('Factura emitida: no se puede modificar');return}const added=[];
  const parts=norm(text).replace(/(\d),(\d)/g,'$1.$2').split(/,|;|\.\s|\s+y\s+(?=\d|un|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|cien|media|medio|otro|otra)|\s+(?:tambien|ademas|mas)\s+/).map(s=>s.trim()).filter(Boolean);
  for(let p of parts){p=p.replace(/^(pon(me)?|anade|mete|y|otro|otra)\s+/,'');let q=1,ud='',m;
   if(m=p.match(/^(\d+(?:\.\d+)?)\s*(.*)$/)){q=+m[1];p=m[2]}else{const w=p.split(/\s+/);let n=0,k=0;while(k<w.length&&NUM[w[k]]!==undefined){n=(n>=100&&NUM[w[k]]<100)?n+NUM[w[k]]:(n?n*NUM[w[k]]:NUM[w[k]]);k++}if(k&&w[k-1]!=='y'){q=n;p=w.slice(k).join(' ')}}
@@ -590,15 +640,19 @@ Usa el código del catálogo cuando el material encaje y deja "precio" null (se 
 async function makePdf(){if(!window.jspdf){toast('No se ha cargado el generador de PDF');return null}
  const {jsPDF}=window.jspdf,d=D,c=S.cfg,t=calc(d),P=d.tipo==='P';const doc=new jsPDF({unit:'mm',format:'a4'});const W=210;
  doc.setFillColor(10,74,130);doc.rect(0,0,W,30,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(18);doc.text(c.nom,14,13);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text(`${c.tit} · NIF ${c.nif}`,14,19);doc.text(`${c.dir} · Tel. ${c.tel} · ${c.mail}`,14,24);
- doc.setFont('helvetica','bold');doc.setFontSize(20);doc.text(TIP[d.tipo].toUpperCase(),W-14,14,{align:'right'});doc.setFontSize(10);doc.setFont('helvetica','normal');doc.text(`Nº ${d.num||'borrador'}   Fecha ${fdate(d.fecha)}`,W-14,21,{align:'right'});if(d.ref)doc.text('Según presupuesto '+d.ref,W-14,26,{align:'right'});
+ doc.setFont('helvetica','bold');doc.setFontSize(20);doc.text(TIP[d.tipo].toUpperCase(),W-14,14,{align:'right'});doc.setFontSize(10);doc.setFont('helvetica','normal');doc.text(`Nº ${d.num||'borrador'}   Fecha ${fdate(d.fecha)}`,W-14,21,{align:'right'});{const ex=[];if(d.fop&&d.fop!==d.fecha)ex.push('Fecha del trabajo '+fdate(d.fop));if(d.ref&&d.tipo!=='R')ex.push('Según '+d.ref);if(ex.length)doc.text(ex.join(' · '),W-14,26,{align:'right'})}
  doc.setTextColor(15,34,53);doc.setDrawColor(200);doc.roundedRect(14,36,W-28,24,2,2);doc.setFontSize(8);doc.setTextColor(90);doc.text('CLIENTE',18,41);doc.setTextColor(15,34,53);doc.setFontSize(11);doc.setFont('helvetica','bold');doc.text(d.cli.nombre||'',18,47);doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.text(`NIF: ${d.cli.nif||''}   Tel.: ${d.cli.tel||''}`,18,52);doc.text([d.cli.dir,d.cli.pob].filter(Boolean).join(', '),18,57);
- let y=66;if(d.nota){doc.setFontSize(9.5);const ls=doc.splitTextToSize('Trabajo: '+d.nota,W-28);doc.text(ls,14,y);y+=ls.length*4.5+2}
+ let y=66;if(d.tipo==='R'){doc.setFontSize(9.5);doc.setFont('helvetica','bold');const ls=doc.splitTextToSize(`Rectifica la factura ${d.ref} de fecha ${fdate(d.refFecha||'')}. Motivo: ${d.motivo||''}`,W-28);doc.text(ls,14,y);doc.setFont('helvetica','normal');y+=ls.length*4.5+2}
+ if(d.nota){doc.setFontSize(9.5);const ls=doc.splitTextToSize('Trabajo: '+d.nota,W-28);doc.text(ls,14,y);y+=ls.length*4.5+2}
  doc.autoTable({startY:y,head:[['Concepto','Cant.','Ud.','Precio','Dto.','Importe']],body:d.L.map(l=>[l.c,String(+l.q),l.ud,eur(l.p),(+l.d?l.d+' %':''),eur((+l.q||0)*(+l.p||0)*(1-(+l.d||0)/100))]),theme:'grid',styles:{fontSize:9,cellPadding:2},headStyles:{fillColor:[10,95,168]},columnStyles:{1:{halign:'right'},3:{halign:'right'},4:{halign:'right'},5:{halign:'right',fontStyle:'bold'}},margin:{left:14,right:14}});
  y=doc.lastAutoTable.finalY+6;const rows=[['Suma',eur(t.sub)]];if(t.aj)rows.push([t.aj<0?'Descuento':'Ajuste',eur(t.aj)]);rows.push(['Base imponible',eur(t.base)],[`IVA ${d.iva} %`,eur(t.iva)]);if(d.irpf)rows.push([`Retención IRPF ${d.irpf} %`,'-'+eur(t.irpf)]);
  doc.setFontSize(10);for(const[a,b]of rows){doc.text(a,130,y);doc.text(b,W-14,y,{align:'right'});y+=5.5}
  doc.setFillColor(192,98,43);doc.rect(126,y-3,W-140,10,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text('TOTAL',130,y+4);doc.text(eur(t.tot),W-16,y+4,{align:'right'});
  doc.setTextColor(90);doc.setFont('helvetica','normal');doc.setFontSize(8.5);y+=18;
- const pie=d.tipo==='A'?['Albarán de trabajo realizado y material entregado.','Conforme cliente (nombre, DNI y firma): ____________________']:P?[`Presupuesto válido ${c.val} días. Para aceptarlo, firme y devuelva una copia.`,'Conforme cliente: ____________________']:[`Forma de pago: transferencia a ${c.iban}`,d.iva===10?'IVA reducido 10 % (art. 91.Uno.2.10º Ley 37/1992): reparación de vivienda de particular.':''];
+ const pie=d.tipo==='A'?['Albarán de trabajo realizado y material entregado.','Conforme cliente (nombre, DNI y firma): ____________________']:P?[`Presupuesto válido ${c.val} días. Para aceptarlo, firme y devuelva una copia.`,'Conforme cliente: ____________________']:[`Forma de pago: ${d.fpago||'Transferencia'}${(d.fpago||'Transferencia')==='Transferencia'?' a '+c.iban:''}. Vencimiento: ${(+d.venc||0)?fdate(addDias(d.fecha,d.venc)):'al contado'}.`,
+  d.iva===10?'IVA reducido 10 % (art. 91.Uno.2.10º Ley 37/1992): reparación de vivienda de particular con más de 2 años; materiales no superiores al 40 % de la base.':'',
+  d.iva===0?'Operación con inversión del sujeto pasivo (art. 84.Uno.2º f) Ley 37/1992). El IVA lo declara el destinatario.':'',
+  d.tipo==='R'?'Factura rectificativa emitida conforme al art. 15 del RD 1619/2012.':''];
  doc.text(pie.filter(Boolean),14,y);
  const blob=doc.output('blob');const name=`${TIP[d.tipo].replace('á','a')}_${d.num||'borrador'}_${(d.cli.nombre||'cliente').replace(/[^\wáéíóúñ]+/gi,'_')}.pdf`;
  return{blob,name}}
@@ -616,7 +670,7 @@ $('#bWa').onclick=async()=>{if(!D.id&&!guardar())return;const r=await makePdf();
 
 /* ---------- avisos de cobro ---------- */
 const ultAviso=d=>(d.avisos&&d.avisos.length)?d.avisos[d.avisos.length-1]:null;
-const porCobrar=()=>S.docs.filter(d=>d.tipo==='F'&&d.estado!=='cobrada');
+const porCobrar=()=>S.docs.filter(d=>d.tipo==='F'&&d.estado!=='cobrada'&&d.estado!=='rectificada');
 const tocaAviso=d=>dias(ultAviso(d)||d.fecha)>=S.cfg.cada;
 const sumT=a=>a.reduce((x,d)=>x+calc(d).tot,0);
 let bannerOff=false,curV='doc';
@@ -633,12 +687,12 @@ function renderAvisos(){const pc=porCobrar().sort((a,b)=>a.fecha.localeCompare(b
  $('#tAvC').innerHTML=cob.slice(0,40).map(d=>`<tr><td data-l="Factura"><b>${esc(d.num)}</b></td><td data-l="Cliente">${esc(d.cli.nombre)}</td><td data-l="Cobrada el">${esc(fdate(d.cobro||''))||'—'}</td><td data-l="Importe" class="num">${eur(calc(d).tot)}</td><td><button class="btn s" data-unc="${esc(d.id)}">Volver a pendiente</button></td></tr>`).join('')||'<tr><td colspan="5" class="hint">Aún no hay facturas cobradas.</td></tr>';
  updBadge()}
 const docById=id=>S.docs.find(d=>d.id===id);
-function marcarCobrada(id){const d=docById(id);d.estado='cobrada';d.cobro=today();if(D.id===id){D.estado='cobrada';D.cobro=d.cobro}save();toast(d.num+' cobrada')}
+function marcarCobrada(id){const d=docById(id);d.estado='cobrada';d.cobro=today();d.mod=new Date().toISOString();if(D.id===id){D.estado='cobrada';D.cobro=d.cobro}save();toast(d.num+' cobrada')}
 $('#v-avisos').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const ds=t.dataset;
  if(ds.rec){const d=docById(ds.rec);const msg=`Hola ${nom1(d.cli)}, te recuerdo que la factura ${d.num} del ${fdate(d.fecha)} por ${eur(calc(d).tot)} está pendiente de pago. Puedes pagarla por transferencia a ${S.cfg.iban}. Si ya la has pagado, no hagas caso de este mensaje. Gracias. ${S.cfg.nom}`;(d.avisos=d.avisos||[]).push(today());save();abrirWa(d.cli.tel,msg);renderAvisos()}
  if(ds.recp){const d=docById(ds.recp);const msg=`Hola ${nom1(d.cli)}, ¿has podido mirar el presupuesto ${d.num} por ${eur(calc(d).tot)}? Si te parece bien, buscamos día para hacerlo. ${S.cfg.nom}`;(d.avisos=d.avisos||[]).push(today());save();abrirWa(d.cli.tel,msg);renderAvisos()}
  if(ds.cob){marcarCobrada(ds.cob);renderAvisos()}
- if(ds.unc){const d=docById(ds.unc);d.estado='emitida';d.cobro=null;save();renderAvisos()}
+ if(ds.unc){const d=docById(ds.unc);d.estado='emitida';d.cobro=null;d.mod=new Date().toISOString();save();renderAvisos()}
  if(ds.open){D=JSON.parse(JSON.stringify(docById(ds.open)));fotos=[];renderFotos();$('#log').innerHTML='';show('doc')}});
 $('#bCobXls').onclick=()=>{if(!window.XLSX)return;const pc=porCobrar().sort((a,b)=>a.fecha.localeCompare(b.fecha));const cob=S.docs.filter(d=>d.tipo==='F'&&d.estado==='cobrada');
  const wb=XLSX.utils.book_new();const add=(rows,n)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows.length?rows:[{'(sin datos)':''}]),n);
@@ -647,11 +701,12 @@ $('#bCobXls').onclick=()=>{if(!window.XLSX)return;const pc=porCobrar().sort((a,b
  add([{'Concepto':'Pendiente de cobro','Facturas':pc.length,'Importe':r2(sumT(pc))},{'Concepto':'Cobrado','Facturas':cob.length,'Importe':r2(sumT(cob))},{'Concepto':'Total facturado','Facturas':pc.length+cob.length,'Importe':r2(sumT(pc)+sumT(cob))}],'Resumen');
  bajar(`Cobros_${today()}.xlsx`,new Uint8Array(XLSX.write(wb,{bookType:'xlsx',type:'array'})))};
 $('#bIcs').onclick=()=>{const d=new Date(Date.now()+864e5),ymd=d.toISOString().slice(0,10).replace(/-/g,''),st=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';const url=/^https:/.test(location.href)?location.href.split('#')[0]:'';
- const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//TonyElRoget//ES','BEGIN:VEVENT',`UID:${uid()}-cobros@tonyelroget`,`DTSTAMP:${st}`,`DTSTART:${ymd}T090000`,'DURATION:PT15M',`RRULE:FREQ=DAILY;INTERVAL=${S.cfg.cada}`,'SUMMARY:Revisar cobros pendientes',`DESCRIPTION:Abre Tony el Roget y pulsa Avisos de cobro. ${url}`,'BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','DESCRIPTION:Revisar cobros pendientes','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+ const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//ToniElRoget//ES','BEGIN:VEVENT',`UID:${uid()}-cobros@tonielroget`,`DTSTAMP:${st}`,`DTSTART:${ymd}T090000`,'DURATION:PT15M',`RRULE:FREQ=DAILY;INTERVAL=${S.cfg.cada}`,'SUMMARY:Revisar cobros pendientes',`DESCRIPTION:Abre Toni el Roget y pulsa Avisos de cobro. ${url}`,'BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','DESCRIPTION:Revisar cobros pendientes','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
  bajar('Recordatorio_cobros.ics',new Blob([ics],{type:'text/calendar'}));toast(`Abre el archivo descargado para añadir el aviso cada ${S.cfg.cada} días a tu calendario`)};
 
 /* ---------- listas ---------- */
-function renderDocs(){const q=norm($('#qDocs').value),f=$('#fDocs').value;const ds=S.docs.filter(d=>(!f||d.tipo===f)&&(!q||norm(d.num+' '+d.cli.nombre).includes(q)));
+function renderCierre(){const n=S.docs.filter(d=>enPer(d,'nuevo')).length;$('#cieInfo').textContent=(S.lastCierre?`Último envío: ${fdate(S.lastCierre.slice(0,10))} a las ${S.lastCierre.slice(11,16)} (hora UTC). `:'Aún no has enviado nada. ')+`${n} ${n===1?'documento nuevo o cambiado':'documentos nuevos o cambiados'} desde entonces.`+(S.cfg.aux?` Se envía a ${S.cfg.aux}.`:' Pon el nombre y teléfono de la auxiliar en «Mis datos».')}
+function renderDocs(){renderCierre();const q=norm($('#qDocs').value),f=$('#fDocs').value;const ds=S.docs.filter(d=>(!f||d.tipo===f)&&(!q||norm(d.num+' '+d.cli.nombre).includes(q)));
  const pend=S.docs.filter(d=>d.tipo==='P'&&d.estado==='pendiente'),fac=S.docs.filter(d=>d.tipo==='F');const sum=a=>a.reduce((s,d)=>s+calc(d).tot,0);
  const alb=S.docs.filter(d=>d.tipo==='A'&&d.estado==='pendiente');
  $('#resumen').innerHTML=`${alb.length?`<div><span>Albaranes sin facturar</span><b>${alb.length} · ${eur(sum(alb))}</b></div>`:''}<div><span>Presupuestos pendientes</span><b>${pend.length} · ${eur(sum(pend))}</b></div><div><span>Facturado</span><b>${eur(sum(fac))}</b></div><div><span>Pendiente de cobro</span><b>${eur(sum(fac.filter(d=>d.estado!=='cobrada')))}</b></div>`;
@@ -662,22 +717,40 @@ const splitNum=n=>{const m=String(n).match(/^([A-Z]+\d{4})-?(\d+)$/);return m?[m
 const cpPob=p=>{const m=String(p||'').match(/^(\d{5})\s*(.*)$/);return m?[m[1],m[2]]:['',p||'']};
 const provDeCP=cp=>({'46':'Valencia','03':'Alicante','12':'Castellón','28':'Madrid','08':'Barcelona','30':'Murcia','02':'Albacete','44':'Teruel','16':'Cuenca'})[String(cp).slice(0,2)]||'';
 const cliCod=c=>{let i=S.clis.findIndex(x=>(c.nif&&x.nif===c.nif)||norm(x.nombre)===norm(c.nombre));if(i<0){S.clis.push({...c});i=S.clis.length-1}return 'C'+String(i+1).padStart(4,'0')};
-const enPer=(d,per)=>{if(per==='all')return true;const f=new Date(d.fecha),h=new Date();if(f.getFullYear()!==h.getFullYear())return false;if(per==='ano')return true;if(per==='mes')return f.getMonth()===h.getMonth();return Math.floor(f.getMonth()/3)===Math.floor(h.getMonth()/3)};
-function hojas(per){const byDate=(a,b)=>a.fecha.localeCompare(b.fecha)||a.num.localeCompare(b.num);const fac=S.docs.filter(d=>d.tipo==='F'&&enPer(d,per)).sort(byDate);
- const cab=fac.map(d=>{const t=calc(d),[se,nu]=splitNum(d.num),[cp,po]=cpPob(d.cli.pob);return{'Serie':se,'Número':nu,'Fecha':fdate(d.fecha),'Código cliente':cliCod(d.cli),'Nombre cliente':d.cli.nombre||'','NIF':d.cli.nif||'','Dirección':d.cli.dir||'','CP':cp,'Población':po,'Provincia':provDeCP(cp),'Teléfono':d.cli.tel||'','Base imponible':t.base,'% IVA':d.iva,'Cuota IVA':t.iva,'% Retención':d.irpf,'Importe retención':t.irpf,'Total factura':t.tot,'Descuento/ajuste':t.aj,'Forma de pago':'Transferencia','Cobrada':d.estado==='cobrada'?'S':'N','Fecha cobro':fdate(d.cobro||''),'Observaciones':d.nota||'','Presupuesto origen':d.ref||''}});
+const enPer=(d,per)=>{if(per==='all')return true;if(per==='nuevo')return (d.mod||d.fecha+'T00:00')>(S.lastCierre||'');if(per==='hoy')return d.fecha===today()||(d.mod||'').startsWith(today())||d.cobro===today();const f=new Date(d.fecha),h=new Date();if(f.getFullYear()!==h.getFullYear())return false;if(per==='ano')return true;if(per==='mes')return f.getMonth()===h.getMonth();return Math.floor(f.getMonth()/3)===Math.floor(h.getMonth()/3)};
+function hojas(per){const byDate=(a,b)=>a.fecha.localeCompare(b.fecha)||a.num.localeCompare(b.num);const fac=S.docs.filter(d=>esFac(d)&&enPer(d,per)).sort(byDate);
+ const cab=fac.map(d=>{const t=calc(d),[se,nu]=splitNum(d.num),[cp,po]=cpPob(d.cli.pob);return{'Serie':se,'Número':nu,'Fecha':fdate(d.fecha),'Código cliente':cliCod(d.cli),'Nombre cliente':d.cli.nombre||'','NIF':d.cli.nif||'','Dirección':d.cli.dir||'','CP':cp,'Población':po,'Provincia':provDeCP(cp),'Teléfono':d.cli.tel||'','Base imponible':t.base,'% IVA':d.iva,'Cuota IVA':t.iva,'% Retención':d.irpf,'Importe retención':t.irpf,'Total factura':t.tot,'Descuento/ajuste':t.aj,'Forma de pago':d.fpago||'Transferencia','Vencimiento':fdate(addDias(d.fecha,d.venc||0)),'Cobrada':d.estado==='cobrada'?'S':'N','Fecha cobro':fdate(d.cobro||''),'Observaciones':d.nota||'','Presupuesto origen':d.tipo==='F'?d.ref||'':'',
+  'Tipo factura':d.tipo==='R'?'R1 rectificativa':'F1 completa','Fecha operación':fdate(d.fop||d.fecha),'Factura rectificada':d.tipo==='R'?d.ref||'':'','Motivo rectificación':d.tipo==='R'?d.motivo||'':'','Estado':d.estado,
+  'Base materiales':r2(t.base*(t.pm||0)),'Base mano de obra y servicios':r2(t.base-r2(t.base*(t.pm||0))),'Cuenta cliente':'4300'+cliCod(d.cli).slice(1),'Clave régimen IVA':'01 general','Tipo cliente':esEmpresa(d.cli.nif)?'Empresa':'Particular'}});
  const lin=fac.flatMap(d=>{const[se,nu]=splitNum(d.num);return d.L.map((l,i)=>({'Serie':se,'Número':nu,'Línea':i+1,'Código artículo':l.cod||(l.m?'':(/mano/i.test(l.c)?'MO':/despl/i.test(l.c)?'DESP':'')),'Descripción':l.c,'Cantidad':+l.q,'Unidad':l.ud,'Precio':+l.p,'% Descuento':+l.d||0,'% IVA':d.iva,'Importe':r2((+l.q||0)*(+l.p||0)*(1-(+l.d||0)/100)),'Proveedor':l.prov||'','Coste unitario':l.coste??''}))});
  const cli=S.clis.map((c,i)=>{const[cp,po]=cpPob(c.pob);return{'Código':'C'+String(i+1).padStart(4,'0'),'Nombre':c.nombre||'','NIF':c.nif||'','Dirección':c.dir||'','CP':cp,'Población':po,'Provincia':provDeCP(cp),'Teléfono':c.tel||'','Email':c.email||''}});
  const art=[{'Código':'MO','Descripción':'Mano de obra','Unidad':'h','Proveedor':'','Precio coste':'','PVP':S.cfg.hora,'% IVA':21},{'Código':'DESP','Descripción':'Desplazamiento','Unidad':'ud','Proveedor':'','Precio coste':'','PVP':S.cfg.des,'% IVA':21},...S.mats.map(m=>({'Código':m.cod,'Descripción':m.desc,'Unidad':m.ud,'Proveedor':m.prov,'Precio coste':m.coste??'','PVP':m.pvp,'% IVA':21}))];
  const pre=S.docs.filter(d=>d.tipo==='P'&&enPer(d,per)).sort(byDate).map(d=>{const t=calc(d);return{'Número':d.num,'Fecha':fdate(d.fecha),'Cliente':d.cli.nombre||'','NIF':d.cli.nif||'','Base imponible':t.base,'% IVA':d.iva,'Total':t.tot,'Estado':d.estado}});
- return{cab,lin,cli,art,pre}}
+ const asi=[];let na=0;for(const d of fac){const t=calc(d),cc='4300'+cliCod(d.cli).slice(1),con=`${d.tipo==='R'?'Rectif. ':'Fra. '}${d.num} ${d.cli.nombre||''}`,bm=r2(t.base*(t.pm||0)),bs=r2(t.base-bm);na++;
+  const A=(cta,nom,de,ha)=>{if(de||ha)asi.push({'Asiento':na,'Fecha':fdate(d.fecha),'Cuenta':cta,'Nombre cuenta':nom,'Concepto':con,'Debe':de?r2(de):'','Haber':ha?r2(ha):''})};
+  A(cc,d.cli.nombre||'Cliente',t.tot,0);A('4730000','H.P. retenciones a cuenta',t.irpf,0);A('7000000','Ventas de mercaderías (materiales)',0,bm);A('7050000','Prestaciones de servicios (mano de obra)',0,bs);A('4770000',`H.P. IVA repercutido ${d.iva} %`,0,t.iva);
+  if(d.estado==='cobrada'&&d.cobro){na++;const c2={'Asiento':na,'Fecha':fdate(d.cobro),'Concepto':'Cobro '+con};asi.push({...c2,'Cuenta':d.fpago==='Efectivo'?'5700000':'5720000','Nombre cuenta':d.fpago==='Efectivo'?'Caja':'Bancos','Debe':r2(t.tot),'Haber':''},{...c2,'Cuenta':cc,'Nombre cuenta':d.cli.nombre||'Cliente','Debe':'','Haber':r2(t.tot)})}}
+ const alb=S.docs.filter(d=>d.tipo==='A'&&enPer(d,per)).sort(byDate).map(d=>{const t=calc(d);return{'Número':d.num,'Fecha':fdate(d.fecha),'Cliente':d.cli.nombre||'','NIF':d.cli.nif||'','Trabajo':d.nota||'','Total':t.tot,'Estado':d.estado}});
+ const cob=S.docs.filter(d=>esFac(d)&&enPer(d,per)).map(d=>({'Factura':d.num,'Fecha':fdate(d.fecha),'Cliente':d.cli.nombre||'','Total':calc(d).tot,'Estado':d.estado==='cobrada'?'COBRADA':d.estado==='rectificada'?'RECTIFICADA':d.tipo==='R'?'RECTIFICATIVA':'PENDIENTE','Fecha de cobro':fdate(d.cobro||''),'Recordatorios':(d.avisos||[]).length}));
+ return{cab,lin,cli,art,pre,alb,cob,asi}}
 const csv=rows=>{if(!rows.length)return '';const ks=Object.keys(rows[0]);const cell=v=>{if(typeof v==='number')v=String(v).replace('.',',');v=String(v??'');return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};return '﻿'+[ks.join(';'),...rows.map(r=>ks.map(k=>cell(r[k])).join(';'))].join('\r\n')};
 async function bajar(filename,data){const dl=await useCap('downloads');if(!dl){toast('No se puede descargar en este navegador');return}try{await dl.save({filename,data});toast('Descargado: '+filename)}catch(e){if(e.code!=='declined')toast('No se pudo descargar')}}
 $('#bXlsx').onclick=async()=>{const per=$('#expPer').value,fmt=$('#expFmt').value,H=hojas(per);save();const suf=`${per==='all'?'todo':per}_${today()}`;
- if(fmt!=='xlsx'){const m={cab:['Facturas',H.cab],lin:['Lineas_factura',H.lin],cli:['Clientes',H.cli],art:['Articulos',H.art]}[fmt];if(!m[1].length){toast('No hay datos en ese periodo');return}return bajar(`${m[0]}_${suf}.csv`,csv(m[1]))}
+ if(fmt!=='xlsx'){const m={cab:['Facturas',H.cab],lin:['Lineas_factura',H.lin],asi:['Asientos',H.asi],cli:['Clientes',H.cli],mkt:['Marketing',filasMarketing()],art:['Articulos',H.art]}[fmt];if(!m[1].length){toast('No hay datos en ese periodo');return}return bajar(`${m[0]}_${suf}.csv`,csv(m[1]))}
  if(!window.XLSX){toast('No se ha cargado el generador de Excel');return}
  const wb=XLSX.utils.book_new();const add=(rows,name)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows.length?rows:[{'(sin datos en este periodo)':''}]),name);
- add(H.cab,'Facturas');add(H.lin,'Lineas factura');add(H.cli,'Clientes');add(H.art,'Articulos');add(H.pre,'Presupuestos');
+ add(H.cab,'Facturas');add(H.lin,'Lineas factura');add(H.cli,'Clientes');add(H.art,'Articulos');add(H.pre,'Presupuestos');add(H.alb,'Albaranes');add(H.asi,'Asientos contables');add(filasMarketing(),'Marketing');
  bajar(`Fontanero_${suf}.xlsx`,new Uint8Array(XLSX.write(wb,{bookType:'xlsx',type:'array'})))};
+$('#bCierre').onclick=async()=>{if(!window.XLSX){toast('No se ha cargado el generador de Excel');return}const per=$('#cieSel').value,H=hojas(per);
+ const total=H.cab.length+H.pre.length+H.alb.length;if(per==='nuevo'&&!total&&!H.cob.length){toast('No hay nada nuevo desde el último envío');return}
+ const wb=XLSX.utils.book_new();const add=(rows,name)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows.length?rows:[{'(nada en este envío)':''}]),name);
+ add(H.cab,'Facturas');add(H.lin,'Lineas factura');add(H.asi,'Asientos contables');add(H.cob,'Cobros');add(H.pre,'Presupuestos');add(H.alb,'Albaranes');add(filasClientes(),'Clientes');add(filasMarketing(),'Marketing');add(H.art,'Articulos');
+ const etq={nuevo:'nuevo',hoy:'hoy',mes:'mes',all:'todo'}[per];const name=`${S.cfg.nom.replace(/[^\wáéíóúñ]+/gi,'_')}_${etq}_${today()}.xlsx`;
+ const blob=new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+ const msg=`Hola${S.cfg.aux?' '+S.cfg.aux:''}, te paso el trabajo (${etq==='nuevo'?'lo nuevo desde el último envío':etq}): ${H.cab.length} facturas, ${H.pre.length} presupuestos y ${H.alb.length} albaranes. ${S.cfg.nom}`;
+ let ok=false;try{const file=new File([blob],name,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:msg,title:name});ok=true}}catch(e){if(e&&e.name==='AbortError')return}
+ if(!ok){await bajar(name,blob);if(S.cfg.auxTel)abrirWa(S.cfg.auxTel,msg+' (te adjunto el Excel)')}
+ if(per==='nuevo'||per==='hoy'){S.lastCierre=new Date().toISOString();save()}renderCierre();toast(ok?'Excel enviado':'Excel descargado: adjúntalo en el chat')};
 /* pedido a proveedores del documento abierto */
 $('#bPed').onclick=()=>{const mats=D.L.filter(l=>l.m);if(!mats.length){toast('No hay materiales en este documento');return}if(!window.XLSX)return;
  const g={};for(const l of mats){const p=l.prov||'Sin proveedor';(g[p]=g[p]||[]).push({'Código':l.cod||'','Artículo':l.c,'Cantidad':+l.q,'Unidad':l.ud,'Coste unitario':l.coste??'','Coste total':l.coste!=null?r2(l.coste*l.q):''})}
@@ -685,10 +758,12 @@ $('#bPed').onclick=()=>{const mats=D.L.filter(l=>l.m);if(!mats.length){toast('No
  bajar(`Pedido_${D.num||'borrador'}_${today()}.xlsx`,new Uint8Array(XLSX.write(wb,{bookType:'xlsx',type:'array'})));
  $('#log').insertAdjacentHTML('afterbegin',Object.entries(g).map(([p,r])=>`<li><b>${esc(p)}</b> · ${r.length} artículos para pedir</li>`).join(''))};
 $('#qDocs').oninput=renderDocs;$('#fDocs').onchange=renderDocs;
-function renderClis(){const q=norm($('#qCli').value);$('#tCli').innerHTML=S.clis.map((c,i)=>[c,i]).filter(([c])=>!q||norm(Object.values(c).join(' ')).includes(q)).map(([c,i])=>`<tr><td data-l="Nombre"><b>${esc(c.nombre)}</b></td><td data-l="NIF">${esc(c.nif)}</td><td data-l="Dirección">${esc([c.dir,c.pob].filter(Boolean).join(', '))}</td><td data-l="Teléfono">${esc(c.tel)}</td><td><button class="btn s" data-usa="${i}">Nuevo presupuesto</button></td></tr>`).join('')}
+function renderClis(){const q=norm($('#qCli').value);$('#tCli').innerHTML=S.clis.map((c,i)=>[c,i]).filter(([c])=>!q||norm(Object.values(c).join(' ')).includes(q)).map(([c,i])=>`<tr><td data-l="Nombre"><b>${esc(c.nombre)}</b></td><td data-l="NIF">${esc(c.nif)}</td><td data-l="Dirección">${esc([c.dir,c.pob].filter(Boolean).join(', '))}</td><td data-l="Teléfono">${esc(c.tel)}</td><td data-l="Email">${esc(c.email||'—')}</td><td data-l="Publicidad"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-mk="${i}" ${c.mkt?'checked':''} style="width:20px;height:20px">${c.mkt?'Sí':'No'}</label></td><td><button class="btn s" data-usa="${i}">Nuevo presupuesto</button></td></tr>`).join('')}
+$('#tCli').onchange=e=>{const k=e.target.dataset.mk;if(k!=null){const c=S.clis[k];c.mkt=e.target.checked;c.mktFecha=c.mkt?today():'';c.mod=new Date().toISOString();save();renderClis()}};
 $('#tCli').onclick=e=>{const b=e.target.closest('[data-usa]');if(b){D=blank();D.cli={...S.clis[b.dataset.usa]};show('doc')}};$('#qCli').oninput=renderClis;
 function filasClientes(){return S.clis.map((c,i)=>{const[cp,po]=cpPob(c.pob);const ds=S.docs.filter(d=>(c.nif&&d.cli.nif===c.nif)||norm(d.cli.nombre)===norm(c.nombre));const f=ds.filter(d=>d.tipo==='F'),pend=f.filter(d=>d.estado!=='cobrada');const last=ds.map(d=>d.fecha).sort().pop();
- return{'Código':'C'+String(i+1).padStart(4,'0'),'Nombre':c.nombre||'','NIF':c.nif||'','Dirección':c.dir||'','CP':cp,'Población':po,'Provincia':provDeCP(cp),'Teléfono':c.tel||'','Email':c.email||'','Presupuestos':ds.filter(d=>d.tipo==='P').length,'Facturas':f.length,'Total facturado':r2(sumT(f)),'Pendiente de cobro':r2(sumT(pend)),'Último trabajo':fdate(last||'')}})}
+ return{'Código':'C'+String(i+1).padStart(4,'0'),'Nombre':c.nombre||'','NIF':c.nif||'','Dirección':c.dir||'','CP':cp,'Población':po,'Provincia':provDeCP(cp),'Teléfono':c.tel||'','Email':c.email||'','Presupuestos':ds.filter(d=>d.tipo==='P').length,'Facturas':f.length,'Total facturado':r2(sumT(f)),'Pendiente de cobro':r2(sumT(pend)),'Último trabajo':fdate(last||''),'Trabajos':ds.map(d=>d.nota).filter(Boolean).join(' | '),'Acepta publicidad':c.mkt?'Sí':'No','Fecha consentimiento':fdate(c.mktFecha||'')}})}
+const filasMarketing=()=>filasClientes().filter((r,i)=>S.clis[i].mkt).map(r=>({'Nombre':r['Nombre'],'Teléfono':r['Teléfono'],'Email':r['Email'],'Población':r['Población'],'Último trabajo':r['Último trabajo'],'Trabajos':r['Trabajos'],'Total gastado':r['Total facturado'],'Fecha consentimiento':r['Fecha consentimiento']}));
 $('#bCliXls').onclick=()=>{if(!window.XLSX)return;if(!S.clis.length){toast('Aún no hay clientes');return}const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(filasClientes()),'Clientes');bajar(`Clientes_${today()}.xlsx`,new Uint8Array(XLSX.write(wb,{bookType:'xlsx',type:'array'})))};
 $('#bCliCsv').onclick=()=>{if(!S.clis.length){toast('Aún no hay clientes');return}bajar(`Clientes_${today()}.csv`,csv(filasClientes()))};
 function renderProvSel(){const o=S.cfg.provs.map(p=>`<option>${esc(p)}</option>`).join('');const fp=$('#fProv').value,ip=$('#impProv').value;$('#fProv').innerHTML='<option value="">Todos los proveedores</option>'+o;$('#impProv').innerHTML=o;$('#fProv').value=fp;if(ip)$('#impProv').value=ip;$('#gPref').innerHTML='<option value="barato">El más barato</option>'+o;$('#gPref').value=S.cfg.pref;$('#marCat').value=S.cfg.mar}
@@ -738,4 +813,8 @@ renderAll();show('doc');updBadge();
 (async()=>{const s=await useCap('sample');if(s)SAMPLE=s})();
 }
 </script>
-</body></html>
+<script>
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+let instEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;const b=document.createElement('button');b.className='btn s cu';b.textContent='Instalar en el móvil';b.style.marginLeft='auto';
+ b.onclick=async()=>{b.remove();instEv.prompt();try{await instEv.userChoice}catch(x){}instEv=null};document.querySelector('.top').appendChild(b)});
+</script></body></html>
