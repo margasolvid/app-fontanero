@@ -20,7 +20,8 @@ header{background:var(--blueD);color:#fff;margin-top:calc(-1*env(safe-area-inset
 .top h1{font-size:34px}
 .top .sub{opacity:.8;font-size:13px}
 .logo{width:42px;height:42px;flex:none}
-nav{display:flex;gap:4px;overflow-x:auto}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+nav button{flex:none}
 nav button{background:none;border:0;color:#cfe3f6;font:600 15px Inter,sans-serif;padding:10px 14px;border-radius:10px 10px 0 0;cursor:pointer;white-space:nowrap}
 nav button[aria-current=true]{background:var(--bg);color:var(--ink)}
 main{padding-block:18px}
@@ -146,7 +147,16 @@ table{border-collapse:collapse;width:100%}
  .toolbar .btn{flex:1 1 auto}
  .tot .big{font-size:28px}
  .quick .btn{flex:1 1 28%}
- .aviso .btn{flex:1}
+ .aviso>span{flex:1 1 100%!important}
+ #resumen,#provRes{grid-template-columns:minmax(0,1fr)!important;gap:0!important}
+ .aviso .btn{flex:1 1 40%}
+ .f2{grid-template-columns:minmax(0,1fr)}
+ .lines tr{grid-template-columns:minmax(0,.9fr) minmax(0,.8fr) minmax(0,1.3fr) minmax(0,.8fr) 36px}
+ .addbar input{flex:1 1 100%}
+ .addbar .btn{flex:1 1 30%}
+ .row>select{min-width:0}
+ #v-docs .row>*,#v-mats .row>*{flex:1 1 100%}
+ .sh-meta{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 }
 </style>
 
@@ -159,7 +169,7 @@ table{border-collapse:collapse;width:100%}
     <nav id="nav">
       <button data-v="doc">Nuevo documento</button>
       <button data-v="docs">Documentos</button>
-      <button data-v="avisos">Avisos de cobro<span class="badge" id="avBadge" hidden></span></button>
+      <button data-v="avisos">Cobros<span class="badge" id="avBadge" hidden></span></button>
       <button data-v="clientes">Clientes</button>
       <button data-v="mats">Materiales</button>
       <button data-v="cfg">Mis datos</button>
@@ -316,7 +326,7 @@ table{border-collapse:collapse;width:100%}
    <p class="hint">El Excel puede traer Código, Descripción, Unidad y Coste (o PVP). Al coste se le suma tu margen. Con la foto de un albarán, la app lee los artículos y precios y los guarda en ese proveedor.</p>
    <div class="status" id="stXls"></div>
   </div>
-  <div class="row" style="flex-wrap:wrap;margin-bottom:10px;gap:10px"><span>Margen sobre coste</span><input id="marCat" type="number" step="1" style="max-width:90px"><button class="btn s" id="bRecalc">Recalcular PVP</button><span style="flex:0">|</span><span>Subir/bajar coste del proveedor filtrado</span><input id="subeCat" type="number" value="3" step="0.5" style="max-width:90px"><button class="btn s" id="bSube">Aplicar %</button></div>
+  <div class="row" style="flex-wrap:wrap;margin-bottom:10px;gap:10px"><span>Margen sobre coste</span><input id="marCat" type="number" step="1" style="max-width:90px"><button class="btn s" id="bRecalc">Recalcular PVP</button><span>Subir/bajar coste del proveedor filtrado</span><input id="subeCat" type="number" value="3" step="0.5" style="max-width:90px"><button class="btn s" id="bSube">Aplicar %</button></div>
   <div class="scroll"><table class="list stack"><thead><tr><th>Proveedor</th><th>Código</th><th>Descripción</th><th>Ud.</th><th class="num">Coste €</th><th class="num">PVP €</th><th></th></tr></thead><tbody id="tMat"></tbody></table></div>
   <p class="hint">Catálogo inventado de ejemplo hasta que tengas las tarifas reales de Saltoki, Saneamientos Martínez SL y Efiser Bombeo.</p>
  </div>
@@ -609,9 +619,9 @@ const ultAviso=d=>(d.avisos&&d.avisos.length)?d.avisos[d.avisos.length-1]:null;
 const porCobrar=()=>S.docs.filter(d=>d.tipo==='F'&&d.estado!=='cobrada');
 const tocaAviso=d=>dias(ultAviso(d)||d.fecha)>=S.cfg.cada;
 const sumT=a=>a.reduce((x,d)=>x+calc(d).tot,0);
-let bannerOff=false;
+let bannerOff=false,curV='doc';
 function updBadge(){const pc=porCobrar(),due=pc.filter(tocaAviso);const b=$('#avBadge');b.textContent=due.length;b.hidden=!due.length;
- const ban=$('#avBanner');ban.hidden=bannerOff||!due.length;if(!ban.hidden)ban.innerHTML=`<div class="aviso"><span style="flex:1 1 260px">Tienes <b>${pc.length} ${pc.length===1?'factura':'facturas'} por cobrar</b> (${eur(sumT(pc))}). ${due.length===1?'A 1 cliente le toca':'A '+due.length+' clientes les toca'} recordatorio.</span><button class="btn s cu" id="bVerAv">Ver avisos</button><button class="btn s" id="bOcAv">Más tarde</button></div>`;
+ const ban=$('#avBanner');ban.hidden=bannerOff||!due.length||curV==='avisos';if(!ban.hidden)ban.innerHTML=`<div class="aviso"><span style="flex:1 1 260px">Tienes <b>${pc.length} ${pc.length===1?'factura':'facturas'} por cobrar</b> (${eur(sumT(pc))}). ${due.length===1?'A 1 cliente le toca':'A '+due.length+' clientes les toca'} recordatorio.</span><button class="btn s cu" id="bVerAv">Ver avisos</button><button class="btn s" id="bOcAv">Más tarde</button></div>`;
  const v=$('#bVerAv'),o=$('#bOcAv');if(v)v.onclick=()=>show('avisos');if(o)o.onclick=()=>{bannerOff=true;updBadge()}}
 function renderAvisos(){const pc=porCobrar().sort((a,b)=>a.fecha.localeCompare(b.fecha)),due=pc.filter(tocaAviso);const y=String(new Date().getFullYear());
  const cob=S.docs.filter(d=>d.tipo==='F'&&d.estado==='cobrada').sort((a,b)=>(b.cobro||b.fecha).localeCompare(a.cobro||a.fecha));
@@ -718,7 +728,7 @@ $('#fImp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)
 let resetArm=false;$('#bReset').onclick=e=>{if(!resetArm){resetArm=true;e.target.textContent='Pulsa otra vez para borrar todo';setTimeout(()=>{resetArm=false;e.target.textContent='Volver a datos de ejemplo'},4000);return}S=fresh();save();D=blank();location.reload()};
 
 /* navegación */
-function show(v){$$('main>section').forEach(s=>s.hidden=s.id!=='v-'+v);$$('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));if(v==='doc')renderDoc();if(v==='docs')renderDocs();if(v==='avisos')renderAvisos();if(v==='clientes')renderClis();if(v==='mats')renderMats();$('.stbar').hidden=v!=='doc';scrollTo({top:0})}
+function show(v){curV=v;try{updBadge()}catch(e){}$$('main>section').forEach(s=>s.hidden=s.id!=='v-'+v);$$('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));if(v==='doc')renderDoc();if(v==='docs')renderDocs();if(v==='avisos')renderAvisos();if(v==='clientes')renderClis();if(v==='mats')renderMats();$('.stbar').hidden=v!=='doc';scrollTo({top:0})}
 $$('#nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
 function renderAll(){renderProvSel();renderMatList();renderCliSel();renderDoc()}
 renderAll();show('doc');updBadge();
