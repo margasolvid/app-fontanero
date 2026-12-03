@@ -392,7 +392,7 @@ const MATS=[["TUB-MC16","Tubería multicapa 16 mm","m",1.55,0],["TUB-MC20","Tube
  ["SM-1016","Tubería multicapa 16 mm","m",1.49,1],["SM-2110","Tubo PVC evacuación 110 mm","m",5.95,1],["SM-3001","Grifo monomando lavabo","ud",39.90,1],["SM-3002","Grifo monomando fregadero","ud",55,1],["SM-3003","Grifo monomando bidé","ud",40.50,1],["SM-3010","Grifo termostático ducha","ud",107,1],["SM-4001","Sifón botella lavabo","ud",9.20,1],["SM-4002","Válvula desagüe lavabo","ud",7.25,1],["SM-5001","Mecanismo cisterna doble descarga","ud",23.70,1],["SM-6001","Inodoro completo con cisterna","ud",155,1],["SM-6010","Lavabo porcelana 60 cm","ud",62,1],["SM-7001","Plato de ducha resina 120x80","ud",181,1],["SM-7010","Mampara de ducha 120 cm","ud",237,1],["SM-8030","Arqueta registro 30x30","ud",28,1],
  ["EF-SUM075","Bomba sumergible aguas residuales 0,75 kW","ud",265,2],["EF-ACH050","Bomba de achique aguas limpias 0,5 kW","ud",118,2],["EF-GP1CV","Grupo de presión 1 CV con calderín 24 L","ud",390,2],["EF-DEP1000","Depósito de agua 1000 L","ud",210,2],["EF-PRESO","Presostato electrónico","ud",72,2],["EF-CIRC","Bomba circuladora calefacción 25-60","ud",145,2],["EF-CAL24","Calderín de membrana 24 L","ud",48,2],["EF-VR1","Válvula de retención 1\"","ud",9.60,2],["EF-FLOT","Interruptor de boya (flotador)","ud",19.50,2]
 ].map(([cod,desc,ud,coste,p])=>({cod,desc,ud,coste,prov:PROVS[p],pvp:Math.round(coste*135)/100}));
-const CFG={nom:"Fontanería Tony",tit:"Tony",nif:"20123456L",tel:"600 000 000",dir:"C/ Major 12, 46700 Gandia",mail:"fontaneria.tony@example.com",iban:"ES00 0000 0000 0000 0000 0000",val:30,hora:38,des:25,mar:35,provs:PROVS,pref:'barato'};
+const CFG={nom:"Fontanería Toni Gandia",tit:"Toni",nif:"20123456L",tel:"652 828 999",dir:"C/ Major 12, 46700 Gandia",mail:"fontaneria.tony@example.com",iban:"ES00 0000 0000 0000 0000 0000",val:30,hora:38,des:25,mar:35,provs:PROVS,pref:'barato'};
 const ago=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10);
 const ml=(desc,q)=>{const a=MATS.filter(m=>m.desc===desc);const m=a.reduce((x,y)=>y.pvp<x.pvp?y:x);return{c:m.desc,q,ud:m.ud,p:m.pvp,d:0,m:1,prov:m.prov,cod:m.cod,coste:m.coste}};
 const mo=h=>({c:'Mano de obra',q:h,ud:'h',p:38,d:0,m:0}),dsp=()=>({c:'Desplazamiento',q:1,ud:'ud',p:25,d:0,m:0});
@@ -429,7 +429,7 @@ function fresh(){const docs=ejemploDocs();return{cfg:{...CFG},mats:MATS.map(m=>(
 try{S=JSON.parse(localStorage.getItem('fontanero.v1'))}catch(e){}
 if(!S||!S.mats)S=fresh();
 if(!S.cfg.cada)S.cfg.cada=15;
-if(S.cfg.nom==='Fontanería Martí'){S.cfg.nom=CFG.nom;S.cfg.tit=CFG.tit;S.cfg.tel=CFG.tel;S.cfg.mail=CFG.mail}
+if(S.cfg.nom==='Fontanería Martí'||S.cfg.nom==='Fontanería Tony'){S.cfg.nom=CFG.nom;S.cfg.tit=CFG.tit;S.cfg.tel=CFG.tel;S.cfg.mail=CFG.mail}
 /* demo de 10 clientes: sustituye a la demo antigua si no se ha usado */
 if(!S.demoV){const viejos=['P2026-0007','F2026-0010','F2026-0011','F2026-0012'];if(S.docs.every(d=>viejos.includes(d.num))){const f=fresh();S.docs=f.docs;S.clis=f.clis;S.seq=f.seq}S.demoV=2}
 if(!S.cfg.provs){S.cfg.provs=[...PROVS];S.cfg.pref='barato';S.mats=MATS.map(m=>({...m}))}
@@ -449,7 +449,7 @@ function calc(d){const sub=r2(d.L.reduce((a,l)=>a+(+l.q||0)*(+l.p||0)*(1-(+l.d||
 const provCell=l=>{if(!l.m)return '<span class="tag">servicio</span>';const a=altsOf(l.c);if(a.length>1)return `<select class="pv" data-f="prov" aria-label="Proveedor">${a.map(m=>`<option value="${esc(m.prov)}"${m.prov===l.prov?' selected':''}>${esc(m.prov)} · ${esc(eur(m.pvp))}</option>`).join('')}</select>`;return l.prov?`<span class="tag">${esc(l.prov)}</span>`:''};
 const lineRow=(l,i)=>`<tr data-i="${i}"><td class="c"><input class="c" list="matlist" value="${esc(l.c)}" data-f="c" aria-label="Concepto">${provCell(l)}</td><td data-l="Cant."><input class="q" type="number" step="any" inputmode="decimal" value="${esc(l.q)}" data-f="q" aria-label="Cantidad"></td><td data-l="Ud."><input class="u" value="${esc(l.ud)}" data-f="ud" aria-label="Unidad"></td><td data-l="Precio €"><input class="pr ${(+l.p)?'':'nop'}" type="number" step="0.01" inputmode="decimal" value="${esc(l.p)}" data-f="p" aria-label="Precio"></td><td data-l="Dto %"><input class="d" type="number" step="any" value="${esc(l.d||0)}" data-f="d" aria-label="Descuento"></td><td class="imp" data-imp data-l="Importe">${eur((+l.q||0)*(+l.p||0)*(1-(+l.d||0)/100))}</td><td><button class="del" data-del="${i}" title="Quitar línea">×</button></td></tr>`;
 function renderDoc(){
- const c=S.cfg;$('#shEmp').textContent=`${c.nom} · NIF ${c.nif}`;$('#empresaSub').textContent=`${c.nom} · ${c.tel}`;
+ const c=S.cfg;$('#shEmp').textContent=`${c.nom} · NIF ${c.nif}`;$('#empresaSub').textContent=`${c.nom} · Móvil ${c.tel}`;
  $('#shTit').textContent=TIP[D.tipo];
  $('#shNum').textContent=D.num?`Nº ${D.num}${D.ref?' · según '+D.ref:''}`:'Sin guardar · el número se asigna al guardar';
  $$('.tipo button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===D.tipo));
