@@ -144,8 +144,6 @@ table{border-collapse:collapse;width:100%}
    <div class="card">
     <h2><span class="n">1</span>Cliente</h2>
     <div class="row" style="flex-wrap:wrap">
-      <label class="btn p" for="fDni" style="margin:0"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="11" r="2.5"/><path d="M4.5 16.5c.8-1.8 2-2.5 3.5-2.5s2.7.7 3.5 2.5M14 10h5M14 13h4"/></svg>Foto del DNI</label>
-      <input type="file" id="fDni" accept="image/*" capture="environment" hidden>
       <select id="cliSel" aria-label="Cliente guardado"><option value="">Cliente guardado…</option></select>
     </div>
     <div class="f2">
@@ -157,8 +155,7 @@ table{border-collapse:collapse;width:100%}
       <div><label for="cPob">CP y población</label><div class="mic-in"><input id="cPob" data-k="pob"><button class="btn micb" data-mic="cPob" title="Dictar población"></button></div></div>
       <div><label for="cTel">Teléfono</label><div class="mic-in"><input id="cTel" data-k="tel" inputmode="tel"><button class="btn micb" data-mic="cTel" title="Dictar teléfono"></button></div></div>
     </div>
-    <div class="status" id="stDni"></div>
-   </div>
+       </div>
 
    <div class="card">
     <h2><span class="n">2</span>Parte de trabajo</h2>
@@ -267,9 +264,9 @@ table{border-collapse:collapse;width:100%}
 <!-- ============ CLIENTES ============ -->
 <section id="v-clientes" hidden>
  <div class="card">
-  <div class="toolbar"><h2 style="margin:0;flex:1">Clientes</h2><input id="qCli" placeholder="Buscar"></div>
+  <div class="toolbar"><h2 style="margin:0;flex:1">Clientes</h2><input id="qCli" placeholder="Buscar"><button class="btn p" id="bCliXls">Clientes a Excel</button><button class="btn" id="bCliCsv">Clientes a CSV</button></div>
   <div class="scroll"><table class="list stack"><thead><tr><th>Nombre</th><th>NIF</th><th>Dirección</th><th>Teléfono</th><th></th></tr></thead><tbody id="tCli"></tbody></table></div>
-  <p class="hint">Se guardan solos al guardar un documento. Las fotos del DNI no se guardan: solo los datos leídos.</p>
+  <p class="hint">Se guardan solos al guardar un documento.</p>
  </div>
 </section>
 
@@ -506,9 +503,6 @@ async function leerFoto(prompt,imgs,st){
  try{const r=await SAMPLE.json(prompt,{images:imgs});st.textContent='Hecho. Revisa los datos.';return r}
  catch(e){st.className='status err';st.textContent=e.code==='not_granted'?'Lectura de fotos no permitida: rellena a mano.':e.code==='rate_limited'?'Demasiadas lecturas seguidas, espera un momento.':'No se pudo leer la imagen. Prueba con otra foto más nítida.';return null}}
 function aplicarCli(c){if(!c)return;for(const k of['nombre','nif','dir','pob','tel'])if(c[k])D.cli[k]=String(c[k])}
-$('#fDni').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const im=await shrink(f);
- const r=await leerFoto(`Lee este documento de identidad español (DNI/NIE) o tarjeta CIF y devuelve SOLO JSON: {${CLI_SCHEMA}}. "nombre" = nombre y apellidos en formato normal (no todo en mayúsculas). "dir" y "pob" del domicilio si aparecen. Deja "" lo que no se lea.`,[im.blob],$('#stDni'));
- if(r){aplicarCli(r.cliente||r);renderDoc()}};
 $('#bLeer').onclick=async()=>{const imgs=fotos.filter(f=>f.kind==='parte').map(f=>f.blob);const st=$('#stParte');
  if(!imgs.length&&!$('#nota').value.trim()){st.className='status err';st.textContent='Haz primero una foto del parte.';return}
  $('#bLeer').disabled=true;
@@ -624,6 +618,10 @@ $('#bPed').onclick=()=>{const mats=D.L.filter(l=>l.m);if(!mats.length){toast('No
 $('#qDocs').oninput=renderDocs;$('#fDocs').onchange=renderDocs;
 function renderClis(){const q=norm($('#qCli').value);$('#tCli').innerHTML=S.clis.map((c,i)=>[c,i]).filter(([c])=>!q||norm(Object.values(c).join(' ')).includes(q)).map(([c,i])=>`<tr><td data-l="Nombre"><b>${esc(c.nombre)}</b></td><td data-l="NIF">${esc(c.nif)}</td><td data-l="Dirección">${esc([c.dir,c.pob].filter(Boolean).join(', '))}</td><td data-l="Teléfono">${esc(c.tel)}</td><td><button class="btn s" data-usa="${i}">Nuevo presupuesto</button></td></tr>`).join('')}
 $('#tCli').onclick=e=>{const b=e.target.closest('[data-usa]');if(b){D=blank();D.cli={...S.clis[b.dataset.usa]};show('doc')}};$('#qCli').oninput=renderClis;
+function filasClientes(){return S.clis.map((c,i)=>{const[cp,po]=cpPob(c.pob);const ds=S.docs.filter(d=>(c.nif&&d.cli.nif===c.nif)||norm(d.cli.nombre)===norm(c.nombre));const f=ds.filter(d=>d.tipo==='F'),pend=f.filter(d=>d.estado!=='cobrada');const last=ds.map(d=>d.fecha).sort().pop();
+ return{'Código':'C'+String(i+1).padStart(4,'0'),'Nombre':c.nombre||'','NIF':c.nif||'','Dirección':c.dir||'','CP':cp,'Población':po,'Provincia':provDeCP(cp),'Teléfono':c.tel||'','Email':c.email||'','Presupuestos':ds.filter(d=>d.tipo==='P').length,'Facturas':f.length,'Total facturado':r2(sumT(f)),'Pendiente de cobro':r2(sumT(pend)),'Último trabajo':fdate(last||'')}})}
+$('#bCliXls').onclick=()=>{if(!window.XLSX)return;if(!S.clis.length){toast('Aún no hay clientes');return}const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(filasClientes()),'Clientes');bajar(`Clientes_${today()}.xlsx`,new Uint8Array(XLSX.write(wb,{bookType:'xlsx',type:'array'})))};
+$('#bCliCsv').onclick=()=>{if(!S.clis.length){toast('Aún no hay clientes');return}bajar(`Clientes_${today()}.csv`,csv(filasClientes()))};
 function renderProvSel(){const o=S.cfg.provs.map(p=>`<option>${esc(p)}</option>`).join('');const fp=$('#fProv').value,ip=$('#impProv').value;$('#fProv').innerHTML='<option value="">Todos los proveedores</option>'+o;$('#impProv').innerHTML=o;$('#fProv').value=fp;if(ip)$('#impProv').value=ip;$('#gPref').innerHTML='<option value="barato">El más barato</option>'+o;$('#gPref').value=S.cfg.pref;$('#marCat').value=S.cfg.mar}
 function renderMats(){const q=norm($('#qMat').value),fp=$('#fProv').value;
  $('#provRes').innerHTML=S.cfg.provs.map(p=>{const n=S.mats.filter(m=>m.prov===p).length;return `<div><span>${esc(p)}</span><b>${n} artículos</b></div>`}).join('');
