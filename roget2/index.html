@@ -96,7 +96,9 @@ td{padding:9px 4px;border-bottom:1px solid var(--line);vertical-align:middle}
 .toast[hidden]{display:none}
 .hint{font-size:13.5px;color:var(--mute)}
 @media(max-width:520px){.vw thead{display:none}.vw tr{display:grid;grid-template-columns:auto 1fr auto;gap:2px 12px;padding:9px 0;border-bottom:1px solid var(--line)}.vw td{border:0;padding:0}.vw td:first-child{grid-column:1/-1;font-weight:600}.vw td:nth-child(3){text-align:left;color:var(--mute)}.vw td:nth-child(3)::before{content:"× "}.it .w{flex-basis:100%}.kpis{grid-template-columns:1fr 1fr}.kpi:last-child{grid-column:1/-1}.hh h2{font-size:26px}.hb,.hh,.acts{padding-left:14px;padding-right:14px}}
-@media(max-width:420px){nav{gap:0}nav button{flex:1 1 auto;padding:10px 6px;font-size:14.5px}.top h1{font-size:30px}}
+@media(max-width:420px){.top h1{font-size:30px}}
+@media(max-width:620px){nav{flex-wrap:wrap;gap:2px;overflow:visible}nav button{flex:1 1 30%;padding:8px 4px;font-size:14.5px;min-height:40px;border-radius:10px 10px 0 0}}
+.pv{flex-direction:column;align-items:flex-start;white-space:normal;text-align:left;width:100%}.pv small{font-weight:500;opacity:.85}
 #camBtn{display:none}.big{grid-template-columns:1fr}.bb{min-height:130px}
 </style></head><body>
 <header><div class="wrap">
@@ -104,7 +106,7 @@ td{padding:9px 4px;border-bottom:1px solid var(--line);vertical-align:middle}
   <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="14" fill="#0a84c6"/><path d="M14 14h12a6 6 0 0 1 6 6v6" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M32 30c-3 4-4 6-4 8a4 4 0 0 0 8 0c0-2-1-4-4-8z" fill="#ffd23f"/></svg>
   <div><h1>Roget2</h1><div class="sub">Toni el Roget · presupuestos hablando</div></div>
  </div>
- <nav id="nav"><button data-v="nuevo">Presupuesto</button><button data-v="lista">Lista</button><button data-v="cobros">Cobros<span class="badge" id="bdg" hidden></span></button><button data-v="clientes">Clientes</button></nav>
+ <nav id="nav"><button data-v="nuevo">Presupuesto</button><button data-v="lista">Lista</button><button data-v="cobros">Cobros<span class="badge" id="bdg" hidden></span></button><button data-v="clientes">Clientes</button><button data-v="provs">Proveedores</button><button data-v="ayuda">Ayudante</button></nav>
 </div></header>
 <main class="wrap">
 <section id="v-nuevo"><div class="grid">
@@ -150,6 +152,39 @@ td{padding:9px 4px;border-bottom:1px solid var(--line);vertical-align:middle}
  </div>
  <div class="card"><h2>Mis clientes</h2><input id="qc" placeholder="Buscar cliente" style="margin-bottom:6px"><div id="clis"></div></div>
 </div></section>
+
+<section id="v-provs" hidden><div class="grid">
+ <div class="card">
+  <h2>Dar de alta un proveedor</h2>
+  <button class="bb mic" id="bProvVoz" style="width:100%;min-height:110px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Dar de alta hablando</span></button>
+  <p class="hint">Di por ejemplo: «Saneamientos Safor, teléfono 962 555 300, me sirve tubería y grifería».</p>
+  <div class="live" id="liveProv" style="min-height:0"></div>
+  <form id="fProv"><div class="f2">
+   <div><label for="vNom">Nombre</label><input id="vNom" required></div>
+   <div><label for="vTel">Teléfono</label><input id="vTel" inputmode="tel"></div>
+   <div style="grid-column:1/-1"><label for="vQue">Qué te sirve</label><input id="vQue" placeholder="Tubería, grifería, termos…"></div>
+  </div><div class="row" style="margin-top:12px"><button class="btn p">Guardar proveedor</button><button type="button" class="btn" id="vClr">Limpiar</button></div></form>
+ </div>
+ <div class="card"><h2>Mis proveedores</h2><div id="provs"></div>
+  <p class="hint">«Pedir material» le manda por WhatsApp los materiales del presupuesto que tengas abierto (o del último que hayas hecho).</p></div>
+</div></section>
+
+<section id="v-ayuda" hidden><div class="grid">
+ <div class="card"><h2>Pásale todo a tu ayudante</h2>
+  <p>Tu hermana o tu auxiliar puede llevar los papeles desde su móvil o su ordenador, con esta misma app.</p>
+  <ol style="padding-left:22px;line-height:1.8"><li>Pulsa <b>Mandarle el enlace</b> para que tenga la app.</li><li>Pulsa <b>Enviar copia</b> y mándale el archivo por WhatsApp.</li><li>Ella abre la app, entra en <b>Ayudante</b> y pulsa <b>Cargar copia</b>.</li></ol>
+  <div class="row"><button class="btn" id="bEnlace">Mandarle el enlace</button><button class="btn wa" id="bEnvCopia">Enviar copia</button></div>
+  <p class="hint">Cada vez que quieras que ella lo tenga al día, vuelve a enviarle la copia.</p>
+ </div>
+ <div class="card"><h2>Si eres la ayudante</h2>
+  <label class="btn p" style="width:max-content">Cargar copia<input type="file" id="fCopia" accept=".json,application/json" hidden></label>
+  <p class="hint">La copia pone en este aparato todo lo de Toni: presupuestos, facturas, clientes y proveedores.</p>
+  <div id="copiaOk"></div>
+  <h2 style="margin-top:18px">Para la gestoría</h2>
+  <button class="btn y" id="bExcel">Excel de facturas</button>
+  <p class="hint">Todas las facturas con fecha, cliente, NIF, base, IVA, total y si están cobradas.</p>
+ </div>
+</div></section>
 </main>
 
 <div class="ov" id="ovPago" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="pgT">
@@ -157,6 +192,11 @@ td{padding:9px 4px;border-bottom:1px solid var(--line);vertical-align:middle}
  <div class="pay"><button class="btn ok" data-m="Efectivo">Efectivo</button><button class="btn ok" data-m="Bizum">Bizum</button><button class="btn ok" data-m="Transferencia">Transferencia</button><button class="btn ok" data-m="Tarjeta">Tarjeta</button></div>
  <div class="row"><button class="btn" id="pgLuego">Me paga más tarde</button><button class="btn" id="pgNo" style="margin-left:auto">Cancelar</button></div>
  <p class="hint" style="margin-top:10px">«Me paga más tarde» crea la factura y la pone en Cobros y avisos.</p>
+</div></div>
+<div class="ov" id="ovProv" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="pvT">
+ <h3 id="pvT">Pedir material</h3><div id="pvInfo" class="hint"></div>
+ <div id="pvList" style="display:grid;gap:8px;margin:14px 0"></div>
+ <div class="row"><button class="btn" id="pvNo" style="margin-left:auto">Cancelar</button></div>
 </div></div>
 <a id="waLink" href="#" target="_blank" rel="noopener" hidden>wa</a>
 <div class="toast" hidden></div>
@@ -193,9 +233,11 @@ function fresh(){const doc=(n,dd,ci,t,L,o={})=>({id:uid(),num:'P2026-'+String(n)
  doc(7,14,6,'Renovación de agua en la cocina del restaurante.',[ln('Tubería multicapa 20 mm',30),ln('Llave de esfera 1"',3),ln('Grifo monomando fregadero',2),mo(6),dsp()],{estado:'cobrado',fnum:'F2026-0018',ffecha:ago(10),cobro:{fecha:ago(3),metodo:'Bizum'}}),
  doc(6,26,7,'Cambio de mecanismo de cisterna.',[ln('Mecanismo cisterna doble descarga',1),ln('Latiguillo flexible 30 cm',1),mo(1.5)],{iva:10,estado:'cobrado',fnum:'F2026-0017',ffecha:ago(25),cobro:{fecha:ago(25),metodo:'Efectivo'}}),
  doc(5,40,9,'Revisión de bomba de achique en garaje.',[ln('Bomba de achique aguas limpias 0,5 kW',1),mo(3),dsp()],{estado:'rechazado'})];
- return{clis:CLI0.map(c=>({...c})),docs,seq:{P:12,F:21}}}
+ return{clis:CLI0.map(c=>({...c})),provs:PROV0(),docs,seq:{P:12,F:21}}}
+const PROV0=()=>[["Saneamientos Safor","962 555 300","Tubería, grifería y accesorios"],["Termos y Calderas La Costa","962 555 412","Termos, calentadores y repuestos"],["Almacén Ferrer Gandia","962 555 587","Sanitarios, platos de ducha y mamparas"]].map(([nombre,tel,que],i)=>({id:'V'+(i+1),nombre,tel,que}));
 let S;try{S=JSON.parse(localStorage.getItem('roget2.v1'))}catch(e){}
 if(!S||!S.docs)S=fresh();
+if(!S.provs)S.provs=PROV0();
 const save=()=>{try{localStorage.setItem('roget2.v1',JSON.stringify(S))}catch(e){}badge()};
 const calc=d=>{const base=r2(d.L.reduce((a,l)=>a+(+l.q||0)*(+l.p||0),0)),iva=r2(base*d.iva/100);return{base,iva,tot:r2(base+iva)}};
 const EST={borrador:'Sin guardar',pendiente:'Esperando respuesta',facturado:'Por cobrar',cobrado:'Cobrado',rechazado:'Rechazado'};
@@ -220,6 +262,7 @@ const cliTxt=()=>S.clis.map(c=>`${c.id}|${c.nombre}|${c.tel}`).join('\n');
 /* ---------- micrófono: un solo dictado que va a donde se pulsó ---------- */
 function micUI(){$('#bHabla').classList.toggle('on',on&&target==='main');$('#bHabla span').textContent=on&&target==='main'?'Escuchando… toca para terminar':'Hablar';
  $('#bCliVoz').classList.toggle('on',on&&target==='cli');$('#bCliVoz span').textContent=on&&target==='cli'?'Escuchando… toca para terminar':'Dar de alta hablando';
+ $('#bProvVoz').classList.toggle('on',on&&target==='prov');$('#bProvVoz span').textContent=on&&target==='prov'?'Escuchando… toca para terminar':'Dar de alta hablando';
  $$('.lm').forEach(b=>b.classList.toggle('on',on&&target==='L'+b.dataset.i))}
 function mic(t){if(!DIC){toast('El dictado no está disponible aquí: escríbelo o usa el micro del teclado');return}
  if(on&&target===t){DIC.stop().catch(()=>{});return}
@@ -228,8 +271,9 @@ function mic(t){if(!DIC){toast('El dictado no está disponible aquí: escríbelo
 function fin(){const t=buf.trim(),tg=target;buf='';on=false;micUI();if(!t)return;
  if(tg==='main'){$('#live').textContent=t;presupuestoDe(t,[])}
  else if(tg==='cli'){$('#liveCli').textContent=t;altaVoz(t)}
+ else if(tg==='prov'){$('#liveProv').textContent=t;altaProvVoz(t)}
  else if(tg&&tg[0]==='L'){const i=+tg.slice(1);const r=parseLineas(t);if(r.length){D.L.splice(i,1,...r);renderHoja()}}}
-$('#bHabla').onclick=()=>mic('main');$('#bCliVoz').onclick=()=>mic('cli');
+$('#bHabla').onclick=()=>mic('main');$('#bCliVoz').onclick=()=>mic('cli');$('#bProvVoz').onclick=()=>mic('prov');
 
 /* ---------- intérprete local (sin conexión) ---------- */
 const NUM={un:1,uno:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,doce:12,quince:15,veinte:20,treinta:30,cuarenta:40,cincuenta:50,cien:100,medio:.5,media:.5};
@@ -294,7 +338,7 @@ function renderHoja(){if(!D.L.length&&!D.id&&!edit){$('#hoja').innerHTML=EMPTY;r
  ${edit?`<div class="row" style="margin-top:10px"><button class="btn y" id="eAddV">${MICSVG.replace('<svg','<svg width="18" height="18"')} Añadir línea hablando</button><button class="btn" id="eAdd">+ Añadir línea</button><span class="row" style="margin-left:auto;flex-wrap:nowrap"><label for="eIva" style="margin:0">IVA</label><select id="eIva" style="width:auto"><option value="21"${D.iva==21?' selected':''}>21 %</option><option value="10"${D.iva==10?' selected':''}>10 % (reparación vivienda)</option></select></span></div>`:''}
  <div class="tot"><div><span>Base</span><span class="num">${eur(t.base)}</span></div><div><span>IVA ${D.iva} %</span><span class="num">${eur(t.iva)}</span></div><div class="t"><span>Total</span><span class="num">${eur(t.tot)}</span></div></div>
  ${D.cobro?`<p class="chip c-cobrado">Cobrado el ${fdate(D.cobro.fecha)} · ${esc(D.cobro.metodo)}</p>`:''}</div>
- <div class="acts">${edit?'<button class="btn p" id="aListo">Listo</button>':`${locked?'':'<button class="btn y" id="aEdit">Cambiar</button>'}<button class="btn wa" id="aWa">WhatsApp</button><button class="btn" id="aPdf">PDF</button>${D.estado==='cobrado'?'':'<button class="btn ok" id="aCob">Cobrar</button>'}${D.estado==='pendiente'?'<button class="btn" id="aRech">Rechazado</button>':''}<button class="btn" id="aNew" style="margin-left:auto">Nuevo</button>`}</div></div>`;
+ <div class="acts">${edit?'<button class="btn p" id="aListo">Listo</button>':`${locked?'':'<button class="btn y" id="aEdit">Cambiar</button>'}<button class="btn wa" id="aWa">WhatsApp</button><button class="btn" id="aPdf">PDF</button>${D.estado==='cobrado'?'':'<button class="btn ok" id="aCob">Cobrar</button>'}${D.estado==='pendiente'?'<button class="btn" id="aRech">Rechazado</button>':''}${materiales(D).length?'<button class="btn" id="aPed">Pedir material</button>':''}<button class="btn" id="aNew" style="margin-left:auto">Nuevo</button>`}</div></div>`;
  micUI()}
 const H=$('#hoja');
 H.addEventListener('input',e=>{const el=e.target;if(el.dataset.k){const l=D.L[+el.dataset.i];l[el.dataset.k]=el.dataset.k==='c'?el.value:+String(el.value).replace(',','.')||0}else if(el.id==='eTr')D.trabajo=el.value});
@@ -306,7 +350,7 @@ H.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  else if(b.id==='eAddV'){D.L.push({c:'(dicta la línea)',q:1,ud:'ud',p:0});renderHoja();mic('L'+(D.L.length-1))}
  else if(b.id==='aEdit'){edit=true;renderHoja()}
  else if(b.id==='aListo'){D.L=D.L.filter(l=>String(l.c).trim()&&l.c!=='(dicta la línea)');edit=false;if(D.L.length)guardar(true);renderHoja()}
- else if(b.id==='aWa')wa(D);else if(b.id==='aPdf')pdf(D);else if(b.id==='aCob')abrirPago(D);
+ else if(b.id==='aWa')wa(D);else if(b.id==='aPdf')pdf(D);else if(b.id==='aCob')abrirPago(D);else if(b.id==='aPed')abrirPedido(D);
  else if(b.id==='aRech'){guardar(true);S.docs.find(x=>x.id===D.id).estado=D.estado='rechazado';save();renderHoja()}
  else if(b.id==='aNew'){D=blank();edit=false;$('#live').textContent='';$('#st').textContent='';renderHoja();scrollTo({top:0,behavior:'smooth'})}});
 function guardar(quiet){if(!D.L.length){toast('El presupuesto no tiene líneas');return false}
@@ -382,15 +426,54 @@ $('#fCli').onsubmit=e=>{e.preventDefault();const c={id:'C'+uid(),nombre:$('#kNom
  S.clis.unshift(c);save();e.target.reset();$('#liveCli').textContent='';renderClis();toast('Cliente '+c.nombre+' guardado')};
 $('#kClr').onclick=()=>{$('#fCli').reset();$('#liveCli').textContent=''};
 
+/* ---------- proveedores ---------- */
+const materiales=d=>(d.L||[]).filter(l=>!/^(mano de obra|desplazamiento)$/i.test(l.c)&&String(l.c).trim());
+function renderProvs(){$('#provs').innerHTML=S.provs.map(p=>`<div class="it"><div class="w"><b>${esc(p.nombre)}</b><small>${esc(p.tel||'sin teléfono')}${p.que?' · '+esc(p.que):''}</small></div><button class="btn s wa" data-wprov="${esc(p.id)}">WhatsApp</button><button class="btn s y" data-pprov="${esc(p.id)}">Pedir material</button></div>`).join('')||'<p class="hint">Aún no tienes proveedores.</p>'}
+function docParaPedir(){return materiales(D).length?D:S.docs.find(d=>materiales(d).length&&d.estado!=='rechazado')}
+function pedido(p,d){const m=materiales(d);abrirWa(p.tel,`Hola, soy Toni (${EMP.nom}). Para un trabajo${d.cli.nombre?' de '+d.cli.nombre:''} necesito:\n${m.map(l=>`• ${+l.q} ${l.ud} ${l.c}`).join('\n')}\n\n¿Lo tienes y cuándo lo puedo recoger? Gracias.`)}
+function abrirPedido(d){if(d===D&&!guardar(true))return;$('#pvInfo').textContent=`${materiales(d).length} materiales de ${d.num}${d.cli.nombre?' · '+d.cli.nombre:''}. ¿A quién se lo pides?`;
+ $('#pvList').innerHTML=S.provs.map(p=>`<button class="btn wa pv" data-pv="${esc(p.id)}"><span>${esc(p.nombre)}</span>${p.que?`<small>${esc(p.que)}</small>`:''}</button>`).join('')||'<p class="hint">Primero da de alta un proveedor.</p>';
+ $('#pvList').onclick=e=>{const b=e.target.closest('[data-pv]');if(!b)return;pedido(S.provs.find(x=>x.id===b.dataset.pv),d);$('#ovProv').hidden=true};$('#ovProv').hidden=false}
+$('#pvNo').onclick=()=>$('#ovProv').hidden=true;$('#ovProv').onclick=e=>{if(e.target.id==='ovProv')$('#ovProv').hidden=true};
+$('#provs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=S.provs.find(x=>x.id===(b.dataset.wprov||b.dataset.pprov));if(!p)return;
+ if(b.dataset.wprov)abrirWa(p.tel,`Hola, soy Toni (${EMP.nom}). `);else{const d=docParaPedir();if(!d)return toast('Haz primero un presupuesto con materiales');pedido(p,d)}};
+async function altaProvVoz(t){let p=null;
+ if(SAMPLE){try{p=await SAMPLE.json(`Extrae los datos de un proveedor de material de fontanería de este dictado en español: """${t}""". Teléfono como 9 cifras con espacios. Devuelve SOLO JSON {"nombre":"","tel":"","que":"qué materiales le sirve, corto"}`,{modelTier:'quick'})}catch(e){}}
+ if(!p){const tel=(t.match(/(\d[\d\s]{7,}\d)/)||[''])[0].replace(/\s/g,'');const parts=t.replace(/(tel[eé]fono|m[oó]vil)\s*/gi,'').split(/,/).map(s=>s.trim()).filter(Boolean);
+  const que=(parts.find(s=>/(me sirve|me vende|vende|sirve|para)\s/i.test(s))||'').replace(/^.*?(me sirve|me vende|vende|sirve|para)\s+/i,'');
+  p={nombre:(parts[0]||'').replace(/^\w/,c=>c.toUpperCase()),tel:tel.replace(/(\d{3})(\d{3})(\d{3})/,'$1 $2 $3'),que:que.replace(/^\w/,c=>c.toUpperCase())}}
+ $('#vNom').value=p.nombre||'';$('#vTel').value=p.tel||'';$('#vQue').value=p.que||'';toast('Revisa los datos y pulsa «Guardar proveedor»');$('#vNom').focus()}
+$('#fProv').onsubmit=e=>{e.preventDefault();const p={id:'V'+uid(),nombre:$('#vNom').value.trim(),tel:$('#vTel').value.trim(),que:$('#vQue').value.trim()};if(!p.nombre)return;
+ S.provs.unshift(p);save();e.target.reset();$('#liveProv').textContent='';renderProvs();toast('Proveedor '+p.nombre+' guardado')};
+$('#vClr').onclick=()=>{$('#fProv').reset();$('#liveProv').textContent=''};
+
+/* ---------- ayudante: pasar los datos a la hermana o auxiliar ---------- */
+const APPURL='https://margasolvid.github.io/app-fontanero/roget2/';
+async function compartir(blob,nombre,texto){const f=new File([blob],nombre,{type:blob.type});
+ if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:texto});return}catch(e){if(e.name==='AbortError')return}}
+ try{const dl=await useCap('downloads');const r=dl&&await dl.save({filename:nombre,data:blob});toast(r&&r.status==='saved'?'Guardado: mándalo por WhatsApp como documento':'No se guardó')}catch(e){toast('No se pudo guardar')}}
+$('#bEnlace').onclick=()=>abrirWa('',`Hola, esta es la app de presupuestos de ${EMP.nom}: ${APPURL}\nÁbrela en Chrome y en el menú pulsa «Añadir a pantalla de inicio». Ahora te mando la copia con todo.`);
+$('#bEnvCopia').onclick=()=>compartir(new Blob([JSON.stringify({app:'roget2',fecha:today(),datos:S})],{type:'application/json'}),`Roget2_copia_${today()}.json`,
+ 'Copia de Roget2. Abre la app, entra en «Ayudante» y pulsa «Cargar copia».');
+$('#fCopia').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let c;try{c=JSON.parse(await f.text())}catch(x){}
+ if(!c||c.app!=='roget2'||!c.datos||!c.datos.docs){$('#copiaOk').innerHTML='<p class="status err">Ese archivo no es una copia de Roget2.</p>';return}
+ $('#copiaOk').innerHTML=`<p>Copia del ${fdate(c.fecha)}: ${c.datos.docs.length} presupuestos y facturas, ${c.datos.clis.length} clientes, ${(c.datos.provs||[]).length} proveedores. Sustituye lo que hay en este aparato.</p><div class="row"><button class="btn ok" id="cpSi">Sí, cargar</button><button class="btn" id="cpNo">No</button></div>`;
+ $('#cpSi').onclick=()=>{S=c.datos;if(!S.provs)S.provs=[];save();$('#copiaOk').innerHTML='<p class="chip c-cobrado">Copia cargada</p>';D=blank();toast('Ya tienes todo lo de Toni')};$('#cpNo').onclick=()=>$('#copiaOk').innerHTML=''};
+$('#bExcel').onclick=()=>{const F=S.docs.filter(d=>d.fnum).sort((a,b)=>a.fnum.localeCompare(b.fnum));if(!F.length)return toast('Todavía no hay facturas');
+ const n=x=>String(r2(x)).replace('.',','),q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
+ const rows=[['Factura','Fecha','Cliente','NIF','Trabajo','Base','IVA %','IVA','Total','Estado','Cobrada el','Forma de pago'],...F.map(d=>{const t=calc(d);return[d.fnum,fdate(d.ffecha),d.cli.nombre,d.cli.nif,d.trabajo,n(t.base),d.iva,n(t.iva),n(t.tot),EST[d.estado],d.cobro?fdate(d.cobro.fecha):'',d.cobro?d.cobro.metodo:'']})];
+ compartir(new Blob(['﻿'+rows.map(r=>r.map(q).join(';')).join('\r\n')],{type:'text/csv'}),`Facturas_${today()}.csv`,'Facturas de '+EMP.nom)};
+
 /* ---------- navegación ---------- */
 function show(v){$$('main>section').forEach(s=>s.hidden=s.id!=='v-'+v);$$('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));
- if(v==='nuevo')renderHoja();if(v==='lista')renderLista();if(v==='cobros')renderCobros();if(v==='clientes')renderClis();scrollTo({top:0})}
+ if(v==='nuevo')renderHoja();if(v==='lista')renderLista();if(v==='cobros')renderCobros();if(v==='clientes')renderClis();if(v==='provs')renderProvs();scrollTo({top:0})}
 $$('#nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
 show('nuevo');badge();
 
 (async()=>{const d=await useCap('dictation');if(!d)return;DIC=d;
- d.onPartial(({text})=>{const el=target==='cli'?$('#liveCli'):$('#live');if(text)el.textContent=(buf+' '+text).trim()});
- d.onFinal(({text})=>{buf+=' '+text;const el=target==='cli'?$('#liveCli'):$('#live');el.textContent=buf.trim()});
+ const liveEl=()=>target==='cli'?$('#liveCli'):target==='prov'?$('#liveProv'):$('#live');
+ d.onPartial(({text})=>{if(text)liveEl().textContent=(buf+' '+text).trim()});
+ d.onFinal(({text})=>{buf+=' '+text;liveEl().textContent=buf.trim()});
  d.onState(({state})=>{if(state==='idle'&&on)fin()})})();
 (async()=>{const s=await useCap('sample');if(s)SAMPLE=s})();
 }
