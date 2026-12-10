@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#FFF7F2">
+<title>App de fontanero · demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* Diseño pastel de «Mis oposiciones» aplicado a Roget2 */
+:root{color-scheme:light;--bg:#FFF7F2;--card:#fff;--ink:#40384F;--mute:#857C96;--line:#EFE6EE;
+ --lav:#E9E1FB;--lavI:#6A55B3;--cielo:#DBEDFB;--cieloI:#3876AE;--menta:#D5F2E4;--mentaI:#2C8460;--melo:#FFE4D0;--meloI:#BA6326;
+ --rosa:#FCDDE6;--rosaI:#BC4870;--limon:#FFF3C4;--limonI:#8E7010;--ok:#CDEFDC;--okI:#23784F;--ko:#FCD6DA;--koI:#B23A4C;
+ --sh:0 6px 22px rgba(110,90,150,.10)}
+*{box-sizing:border-box;min-width:0}
+html{font-size:19px;-webkit-text-size-adjust:100%}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Nunito","Quicksand","Segoe UI",system-ui,sans-serif;line-height:1.5;overflow-x:clip;padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3{line-height:1.15;margin:0;font-weight:900}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{padding-left:16px;padding-right:16px;max-width:1100px;margin:0 auto}
+header{padding-top:calc(env(safe-area-inset-top,0px) + 14px)}
+.top{display:flex;align-items:center;gap:14px;background:var(--cielo);border-radius:28px;padding:16px 18px;box-shadow:var(--sh)}
+.top h1{font-size:1.45rem;color:var(--cieloI)}.top .sub{color:var(--ink);opacity:.8;font-size:.9rem}
+.logo{width:170px;height:52px;flex:none}@media(max-width:420px){.logo{width:140px;height:43px}.top{flex-wrap:wrap}}
+.demo{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--limon);color:var(--limonI);border-radius:20px;padding:10px 16px;margin:12px 0 0;font-weight:800;font-size:.9rem}
+.demo button{margin-left:auto;border:0;background:#fff;border-radius:14px;min-height:40px;padding:0 .9em;font-weight:800;cursor:pointer;color:var(--ink)}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:15;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line);
+ display:flex;justify-content:center;gap:4px;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;max-width:180px;background:none;border:0;color:var(--mute);font-weight:800;font-size:.78rem;padding:6px 0;border-radius:16px;cursor:pointer;position:relative}
+nav button .e{display:block;font-size:1.55rem;line-height:1.2}
+nav button[aria-current=true]{background:var(--lav);color:var(--lavI)}
+.badge{position:absolute;top:2px;right:18%;background:var(--koI);color:#fff;border-radius:99px;font-size:.7rem;padding:1px 7px}
+main{padding-block:18px 30px}
+section[hidden]{display:none}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.big{display:grid;grid-template-columns:1fr;gap:12px}
+.bb{border:0;border-radius:26px;min-height:130px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-weight:900;font-size:1.35rem;cursor:pointer;color:var(--meloI);background:var(--melo);box-shadow:var(--sh)}
+.bb svg{width:52px;height:52px}
+.bb.on{background:var(--ko);color:var(--koI);animation:pul 1.4s ease-in-out infinite}
+@keyframes pul{50%{box-shadow:0 0 0 12px rgba(178,58,76,.15)}}
+@media(prefers-reduced-motion:reduce){.bb.on{animation:none}}
+#camBtn{display:none}
+.live{min-height:52px;margin:12px 0 6px;padding:12px 16px;background:#fff;border-radius:20px;color:var(--lavI);font-style:italic;box-shadow:var(--sh)}
+.live:empty::before{content:"Ejemplo: «Para Laura Pérez, cambiar el grifo del lavabo, 3 metros de tubería de 16, dos horas de trabajo y desplazamiento»";color:var(--mute)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+textarea,input,select{color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:16px;padding:.6em .8em;min-height:52px;width:100%}
+textarea{min-height:80px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#CFC2F4}
+:focus-visible{outline:3px solid #BFAEF2;outline-offset:2px}
+label{font-size:.85rem;color:var(--mute);display:block;margin:10px 0 4px;font-weight:800}
+.btn{border:0;background:#fff;color:var(--ink);font-weight:800;border-radius:20px;padding:.5em 1.1em;min-height:52px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;box-shadow:0 2px 8px rgba(110,90,150,.10);transition:transform .08s}
+.btn:active{transform:scale(.97)}
+.btn.p{background:var(--lav);color:var(--lavI)}.btn.y{background:var(--limon);color:var(--limonI)}
+.btn.wa{background:var(--menta);color:var(--mentaI)}.btn.ok{background:var(--ok);color:var(--okI)}
+.btn.s{min-height:42px;padding:.3em .9em;font-size:.85rem;border-radius:16px}
+.btn:disabled{opacity:.5;cursor:default}
+.status{font-size:.9rem;color:var(--mute);min-height:22px;margin-top:8px}.status.err{color:var(--koI)}
+.ejs{background:#fff;border-radius:24px;padding:14px 16px;box-shadow:var(--sh);margin:14px 0}
+.ejs h3{font-size:1.05rem;margin:0 0 8px;color:var(--lavI)}
+.ejs .chips{display:flex;flex-wrap:wrap;gap:8px}
+.ejs .chips button{border:2px solid var(--line);background:#fff;border-radius:99px;padding:.35em 1em;font-weight:800;cursor:pointer;min-height:44px;font-size:.9rem}
+.ejs .chips button:hover{background:var(--lav);border-color:#CFC2F4;color:var(--lavI)}
+.hoja{background:#fff;border-radius:26px;box-shadow:var(--sh);overflow:hidden}
+.hh{background:var(--cielo);padding:16px 20px;display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap}
+.hh h2{font-size:1.6rem;color:var(--cieloI)}.hh .meta{font-size:.85rem;color:var(--ink);text-align:right;margin-left:auto}
+.hb{padding:16px 20px}
+.cli b{font-size:1.05rem}.cli div{color:var(--mute);font-size:.85rem}
+table{width:100%;border-collapse:collapse;margin-top:12px}
+th{font-size:.8rem;color:var(--mute);font-weight:800;text-align:left;border-bottom:2px solid var(--line);padding:6px 4px}
+td{padding:9px 4px;border-bottom:1px solid var(--line);vertical-align:middle}
+.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tot{margin:14px 0 4px auto;max-width:320px}
+.tot div{display:flex;justify-content:space-between;padding:3px 0}
+.tot .t{font-weight:900;font-size:1.5rem;color:var(--lavI);background:var(--lav);border-radius:16px;padding:8px 12px;margin-top:8px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;padding:14px 20px;background:#FBF8FF}
+.empty{padding:40px 18px;text-align:center;color:var(--mute)}
+.empty .e{font-size:3.5rem;display:block;margin-bottom:6px}
+.chip{display:inline-block;border-radius:99px;font-size:.78rem;font-weight:800;padding:3px 11px;white-space:nowrap}
+.c-pendiente{background:var(--cielo);color:var(--cieloI)}.c-facturado{background:var(--ko);color:var(--koI)}.c-cobrado{background:var(--ok);color:var(--okI)}.c-rechazado{background:#EEEAF2;color:var(--mute)}.c-borrador{background:var(--limon);color:var(--limonI)}
+.ed td{padding:6px 3px}.ed input{min-height:44px;padding:6px 8px;border-radius:12px}
+.ed .q{width:70px}.ed .pr{width:90px}
+@media(max-width:600px){.ed .q,.ed .pr{width:100%}}
+#liveCli:empty{display:none}
+.lm,.lx{border:0;border-radius:12px;width:42px;height:42px;cursor:pointer;display:inline-grid;place-items:center}
+.lm{background:var(--melo);color:var(--meloI)}.lm.on{background:var(--ko);color:var(--koI)}.lx{background:var(--ko);color:var(--koI);font-size:20px}
+.lm svg{width:20px;height:20px}
+@media(max-width:600px){.ed tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 42px 42px;gap:4px;border-bottom:1px solid var(--line);padding:6px 0}.ed thead{display:none}.ed td{border:0;padding:0}.ed td:first-child{grid-column:1/-1}}
+.card{border-radius:26px;padding:18px 20px;margin-bottom:16px;background:#fff;box-shadow:var(--sh)}
+.card h2{font-size:1.3rem;margin-bottom:8px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:16px}
+.kpi{border-radius:24px;padding:16px 18px;box-shadow:var(--sh)}.kpi span{font-size:.85rem;font-weight:800}.kpi b{display:block;font-weight:900;font-size:clamp(1.5rem,5vw,2.1rem)}
+.k1{background:var(--rosa);color:var(--rosaI)}.k2{background:var(--menta);color:var(--mentaI)}.k3{background:var(--cielo);color:var(--cieloI)}
+.it{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--line)}
+.it:last-child{border-bottom:0}
+.it .w{flex:1 1 220px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:baseline}.it .w small{color:var(--mute);display:block;grid-column:1/-1}.amt{font-size:1.05rem}
+.it.due{background:var(--ko);border-radius:18px;padding-inline:12px;border-bottom:0;margin:4px 0}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}@media(max-width:600px){.f2{grid-template-columns:1fr}}
+.ov{position:fixed;inset:0;background:rgba(64,56,79,.35);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.ov[hidden]{display:none}
+.dlg{background:var(--bg);border-radius:28px 28px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom,0px));max-width:560px;width:100%}
+@media(min-width:760px){.ov{align-items:center}.dlg{border-radius:28px}}
+.dlg h3{font-size:1.5rem;margin-bottom:6px}
+.pay{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.pay .btn{min-height:64px;font-size:1rem}
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:.7em 1.2em;border-radius:18px;z-index:30;max-width:90vw;font-weight:700;text-align:center}
+.toast[hidden]{display:none}
+.hint{font-size:.85rem;color:var(--mute)}
+@media(max-width:520px){.vw thead{display:none}.vw tr{display:grid;grid-template-columns:auto 1fr auto;gap:2px 12px;padding:9px 0;border-bottom:1px solid var(--line)}.vw td{border:0;padding:0}.vw td:first-child{grid-column:1/-1;font-weight:700}.vw td:nth-child(3){text-align:left;color:var(--mute)}.vw td:nth-child(3)::before{content:"× "}.it .w{flex-basis:100%}.kpis{grid-template-columns:1fr 1fr}.kpi:last-child{grid-column:1/-1}.hb,.hh,.acts{padding-left:14px;padding-right:14px}}
+</style></head><body>
+<header><div class="wrap">
+ <div class="top">
+  <svg class="logo" viewBox="0 0 230 70" role="img" aria-label="Fontanero"><rect width="230" height="70" rx="22" fill="#fff" fill-opacity=".85"/><path d="M40 13c-9 13-15 21-15 29a15 15 0 0 0 30 0c0-8-6-16-15-29z" fill="#8FD3B0"/><path d="M33 43a7 7 0 0 0 7 7" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><text x="66" y="45" font-family="Nunito,Segoe UI,sans-serif" font-weight="900" font-size="27" fill="#6A55B3" letter-spacing=".5">Fontanero</text></svg>
+  <div><h1>Presupuestos hablando</h1><div class="sub">Ejemplo: Fontanería Toni Gandia</div></div>
+ </div>
+ <div class="demo">🎬 DEMO · los clientes y los trabajos son inventados<button type="button" id="bReset">🔄 Volver a los ejemplos</button></div>
+ <nav id="nav"><button data-v="nuevo"><span class="e">📝</span>Presupuesto</button><button data-v="lista"><span class="e">📋</span>Lista</button><button data-v="cobros"><span class="e">💶</span>Cobros<span class="badge" id="bdg" hidden></span></button><button data-v="clientes"><span class="e">👥</span>Clientes</button></nav>
+</div></header>
+<main class="wrap">
+<section id="v-nuevo"><div class="grid">
+ <div>
+  <div class="big">
+   <button class="bb mic" id="bHabla"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Hablar</span></button>
+   <label class="bb cam" id="camBtn" style="margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="4"/></svg><span>Sacar foto</span><input id="fFoto" type="file" accept="image/*" capture="environment" hidden></label>
+  </div>
+  <div class="live" id="live"></div>
+  <label for="txt">O escríbelo</label>
+  <div class="row"><textarea id="txt" rows="2" placeholder="3 metros de tubería de 16, un grifo de lavabo, 2 horas"></textarea><button class="btn p" id="bTxt">Hacer presupuesto</button></div>
+  <p class="status" id="st"></p>
+  <div class="ejs"><h3>👆 Prueba con un ejemplo</h3><p class="hint" style="margin:0 0 8px">Toca uno y sale el presupuesto como si lo hubieras dicho hablando.</p><div class="chips"><button type="button" data-ej="0">🚰 Grifo</button><button type="button" data-ej="1">🚽 Cisterna</button><button type="button" data-ej="2">🔥 Termo</button><button type="button" data-ej="3">🪠 Desatasco</button><button type="button" data-ej="4">🚿 Ducha</button><button type="button" data-ej="5">🏢 Comunidad</button><button type="button" data-ej="6">💧 Bomba</button><button type="button" data-ej="7">🛁 Baño</button></div></div><p class="hint" id="hFoto">Di el cliente, el trabajo y los materiales, seguido y sin prisa. La app saca las líneas con los precios de tu tarifa.</p>
+ </div>
+ <div id="hoja"></div>
+</div></section>
+
+<section id="v-lista" hidden>
+ <input id="q" placeholder="Buscar por cliente o número" style="margin-bottom:10px">
+ <div class="card" id="lista"></div>
+</section>
+
+<section id="v-cobros" hidden>
+ <div class="kpis" id="kpis"></div>
+ <div class="card"><h2>Facturas por cobrar</h2><div id="cPend"></div></div>
+ <div class="card"><h2>Presupuestos sin respuesta</h2><div id="cPres"></div></div>
+ <div class="card"><h2>Cobrado</h2><div id="cHecho"></div></div>
+</section>
+
+<section id="v-clientes" hidden><div class="grid">
+ <div class="card">
+  <h2>Dar de alta</h2>
+  <button class="bb mic" id="bCliVoz" style="width:100%;min-height:110px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Dar de alta hablando</span></button>
+  <p class="hint">Di por ejemplo: «Pepe Gómez, teléfono 600 123 456, calle Mayor 3, Gandia».</p>
+  <div class="live" id="liveCli" style="min-height:0"></div>
+  <form id="fCli"><div class="f2">
+   <div><label for="kNom">Nombre</label><input id="kNom" required></div>
+   <div><label for="kTel">Teléfono</label><input id="kTel" inputmode="tel"></div>
+   <div><label for="kDir">Dirección</label><input id="kDir"></div>
+   <div><label for="kPob">Población</label><input id="kPob"></div>
+   <div><label for="kNif">NIF (para facturar)</label><input id="kNif"></div>
+  </div><div class="row" style="margin-top:12px"><button class="btn p">Guardar cliente</button><button type="button" class="btn" id="kClr">Limpiar</button></div></form>
+ </div>
+ <div class="card"><h2>Mis clientes</h2><input id="qc" placeholder="Buscar cliente" style="margin-bottom:6px"><div id="clis"></div></div>
+</div></section>
+
+</main>
+
+<div class="ov" id="ovPago" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="pgT">
+ <h3 id="pgT">Cobrar</h3><div id="pgInfo" class="hint"></div>
+ <div class="pay"><button class="btn ok" data-m="Efectivo">Efectivo</button><button class="btn ok" data-m="Bizum">Bizum</button><button class="btn ok" data-m="Transferencia">Transferencia</button><button class="btn ok" data-m="Tarjeta">Tarjeta</button></div>
+ <div class="row"><button class="btn" id="pgLuego">Me paga más tarde</button><button class="btn" id="pgNo" style="margin-left:auto">Cancelar</button></div>
+ <p class="hint" style="margin-top:10px">«Me paga más tarde» crea la factura y la pone en Cobros y avisos.</p>
+</div></div>
+<a id="waLink" href="#" target="_blank" rel="noopener" hidden>wa</a>
+<div class="toast" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const EUR=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'});const eur=n=>EUR.format(+n||0);
+const r2=n=>Math.round((+n||0)*100)/100;
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const today=()=>ymd(new Date());const ago=n=>ymd(new Date(Date.now()-n*864e5));
+const dias=d=>Math.floor((Date.now()-new Date(d+'T12:00').getTime())/864e5);
+const fdate=d=>d?d.split('-').reverse().join('/'):'';
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const uid=()=>Math.random().toString(36).slice(2,9);
+let toastT;function toast(t){const e=$('.toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,2800)}
+const MICSVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+
+/* ---------- datos de ejemplo (inventados) ---------- */
+const EMP={nom:'Fontanería Toni Gandia',tit:'Toni',nif:'20123456L',tel:'652 828 999',dir:'C/ Major 12, 46700 Gandia',iban:'ES00 0000 0000 0000 0000 0000',hora:38,des:25};
+const CAT=[["Tubería multicapa 16 mm","m",2.01],["Tubería multicapa 20 mm","m",2.90],["Tubería multicapa 26 mm","m",4.59],["Tubería cobre 15 mm","m",9.45],["Tubo PVC evacuación 40 mm","m",3.17],["Tubo PVC evacuación 110 mm","m",7.83],["Grifo monomando lavabo","ud",53.87],["Grifo monomando fregadero","ud",71.55],["Grifo monomando bidé","ud",54.68],["Grifo termostático ducha","ud",144.45],["Llave de escuadra 1/2\"","ud",6.48],["Llave de paso 3/4\"","ud",14.85],["Llave de esfera 1\"","ud",19.44],["Latiguillo flexible 30 cm","ud",4.19],["Codo multicapa 16 mm","ud",3.38],["Colector 5 salidas","ud",67.50],["Termo eléctrico 80 L","ud",288.90],["Calentador gas estanco 11 L","ud",464.40],["Sifón botella lavabo","ud",12.42],["Válvula desagüe lavabo","ud",9.79],["Mecanismo cisterna doble descarga","ud",32.00],["Inodoro completo con cisterna","ud",209.25],["Lavabo porcelana 60 cm","ud",83.70],["Plato de ducha resina 120x80","ud",244.35],["Mampara de ducha 120 cm","ud",319.95],["Arqueta registro 30x30","ud",37.80],["Bomba de achique aguas limpias 0,5 kW","ud",159.30],["Grupo de presión 1 CV con calderín 24 L","ud",526.50],["Silicona sanitaria","ud",6.89],["Cinta teflón","ud",1.22],["Desatascador químico profesional","ud",14.45]].map(([d,u,p],i)=>({id:'M'+(i+1),d,u,p}));
+const CLI0=[["Laura Pérez Gómez","611 555 210","Av. República Argentina 8, 3º","46701 Gandia","12345678Z"],["Andrés Soler Climent","622 555 318","C/ Sant Francesc de Borja 31","46701 Gandia","48555123F"],["Comunidad de Propietarios Edificio Sol","962 555 400","C/ del Mar 14","46730 Grau de Gandia","H98555402"],["Bar La Plaça SL","962 555 117","Plaça Major 3","46700 Gandia","B98555212"],["Marta Ferrando Sanchis","633 555 742","C/ Pare Fullana 12, 1º","46760 Tavernes de la Valldigna","20555874S"],["Vicent Peiró Mascarell","644 555 129","C/ Major 45","46720 Vilallonga","73555261L"],["Restaurante Mar Blau SL","962 555 880","Passeig Marítim Neptú 60","46730 Grau de Gandia","B98555337"],["Carmen Llorca Pons","655 555 403","C/ Sant Pere 7","46780 Oliva","19555430W"],["Josep Martínez Ribes","666 555 951","C/ Doctor Fleming 22","46702 Gandia","29555617L"],["Inmobiliaria Safor SL","962 555 060","Av. Alacant 15","46702 Gandia","B98555774"]].map(([nombre,tel,dir,pob,nif],i)=>({id:'C'+(i+1),nombre,tel,dir,pob,nif}));
+const ln=(d,q)=>{const m=CAT.find(x=>x.d===d);return{c:m.d,q,ud:m.u,p:m.p}};
+const mo=h=>({c:'Mano de obra',q:h,ud:'h',p:EMP.hora}),dsp=()=>({c:'Desplazamiento',q:1,ud:'ud',p:EMP.des});
+function fresh(){const doc=(n,dd,ci,t,L,o={})=>({id:uid(),num:'P2026-'+String(n).padStart(4,'0'),fecha:ago(dd),cliId:'C'+(ci+1),cli:{...CLI0[ci]},trabajo:t,L,iva:21,estado:'pendiente',avisos:[],...o});
+ const docs=[doc(12,1,0,'Cambio de grifo de lavabo y tramo de tubería.',[ln('Grifo monomando lavabo',1),ln('Tubería multicapa 16 mm',3),ln('Llave de escuadra 1/2"',2),mo(2),dsp()],{iva:10}),
+ doc(11,9,3,'Desatasco y cambio de sifón en la cocina del bar.',[ln('Desatascador químico profesional',1),ln('Sifón botella lavabo',1),mo(1.5),dsp()]),
+ doc(10,20,2,'Reparación de bajante comunitaria y arqueta.',[ln('Tubo PVC evacuación 110 mm',6),ln('Arqueta registro 30x30',1),mo(5)],{estado:'facturado',fnum:'F2026-0021',ffecha:ago(18),avisos:[ago(8)]}),
+ doc(9,34,1,'Sustitución de termo eléctrico de 80 L.',[ln('Termo eléctrico 80 L',1),ln('Latiguillo flexible 30 cm',2),mo(2)],{estado:'facturado',fnum:'F2026-0020',ffecha:ago(31)}),
+ doc(8,6,4,'Plato de ducha y mampara en lugar de bañera.',[ln('Plato de ducha resina 120x80',1),ln('Mampara de ducha 120 cm',1),ln('Silicona sanitaria',2),mo(8)],{iva:10,estado:'facturado',fnum:'F2026-0019',ffecha:ago(4)}),
+ doc(7,14,6,'Renovación de agua en la cocina del restaurante.',[ln('Tubería multicapa 20 mm',30),ln('Llave de esfera 1"',3),ln('Grifo monomando fregadero',2),mo(6),dsp()],{estado:'cobrado',fnum:'F2026-0018',ffecha:ago(10),cobro:{fecha:ago(3),metodo:'Bizum'}}),
+ doc(6,26,7,'Cambio de mecanismo de cisterna.',[ln('Mecanismo cisterna doble descarga',1),ln('Latiguillo flexible 30 cm',1),mo(1.5)],{iva:10,estado:'cobrado',fnum:'F2026-0017',ffecha:ago(25),cobro:{fecha:ago(25),metodo:'Efectivo'}}),
+ doc(5,40,9,'Revisión de bomba de achique en garaje.',[ln('Bomba de achique aguas limpias 0,5 kW',1),mo(3),dsp()],{estado:'rechazado'})];
+ return{clis:CLI0.map(c=>({...c})),docs,seq:{P:12,F:21}}}
+let S;try{S=JSON.parse(localStorage.getItem('appdemofontanero.v1'))}catch(e){}
+if(!S||!S.docs)S=fresh();
+const save=()=>{try{localStorage.setItem('appdemofontanero.v1',JSON.stringify(S))}catch(e){}badge()};
+const calc=d=>{const base=r2(d.L.reduce((a,l)=>a+(+l.q||0)*(+l.p||0),0)),iva=r2(base*d.iva/100);return{base,iva,tot:r2(base+iva)}};
+const EST={borrador:'Sin guardar',pendiente:'Esperando respuesta',facturado:'Por cobrar',cobrado:'Cobrado',rechazado:'Rechazado'};
+const chip=d=>`<span class="chip c-${d.estado}">${EST[d.estado]}</span>`;
+const blank=()=>({id:null,num:'',fecha:today(),cliId:null,cli:{nombre:'',tel:'',dir:'',pob:'',nif:''},trabajo:'',L:[],iva:21,estado:'borrador',avisos:[]});
+let D=blank(),edit=false;
+
+/* ---------- capacidades (voz, lectura de fotos, descargas) ---------- */
+function webSpeech(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return null;const H={p:[],f:[],s:[]};let rec=null;const emit=(k,v)=>H[k].forEach(fn=>fn(v));
+ return{onPartial:fn=>H.p.push(fn),onFinal:fn=>H.f.push(fn),onState:fn=>H.s.push(fn),
+  start(o={}){return new Promise((res,rej)=>{rec=new R();rec.lang=o.language||'es-ES';rec.continuous=!/Android/i.test(navigator.userAgent);rec.interimResults=true;rec.onstart=()=>{emit('s',{state:'listening'});res()};
+   rec.onresult=e=>{let p='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)emit('f',{text:t});else p+=t}emit('p',{text:p})};
+   rec.onerror=e=>{if(/not-allowed/.test(e.error))rej({code:'not_granted'})};rec.onend=()=>{rec=null;emit('s',{state:'idle'})};try{rec.start()}catch(x){rec=null;rej({code:'unavailable'})}})},
+  stop(){if(rec)rec.stop();return Promise.resolve()}}}
+const useCap=async n=>{
+ if(n==='downloads')return{save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),1500);return{status:'saved'}}};
+ if(n==='dictation')return webSpeech();return null};
+let DIC=null,SAMPLE=null,target=null,on=false,buf='';
+const catTxt=()=>CAT.map(m=>`${m.id}|${m.d}|${m.u}|${m.p}`).join('\n');
+const cliTxt=()=>S.clis.map(c=>`${c.id}|${c.nombre}|${c.tel}`).join('\n');
+
+/* ---------- micrófono: un solo dictado que va a donde se pulsó ---------- */
+function micUI(){$('#bHabla').classList.toggle('on',on&&target==='main');$('#bHabla span').textContent=on&&target==='main'?'Escuchando… toca para terminar':'Hablar';
+ $('#bCliVoz').classList.toggle('on',on&&target==='cli');$('#bCliVoz span').textContent=on&&target==='cli'?'Escuchando… toca para terminar':'Dar de alta hablando';
+ $$('.lm').forEach(b=>b.classList.toggle('on',on&&target==='L'+b.dataset.i))}
+function mic(t){if(!DIC){toast('El dictado no está disponible aquí: escríbelo o usa el micro del teclado');return}
+ if(on&&target===t){DIC.stop().catch(()=>{});return}
+ const go=()=>{target=t;buf='';on=true;micUI();DIC.start({language:'es-ES'}).catch(e=>{on=false;micUI();toast(e.code==='not_granted'?'Micrófono no permitido':'No se pudo empezar a escuchar')})};
+ if(on){DIC.stop().finally(()=>setTimeout(go,250))}else go()}
+function fin(){const t=buf.trim(),tg=target;buf='';on=false;micUI();if(!t)return;
+ if(tg==='main'){$('#live').textContent=t;presupuestoDe(t,[])}
+ else if(tg==='cli'){$('#liveCli').textContent=t;altaVoz(t)}
+ else if(tg&&tg[0]==='L'){const i=+tg.slice(1);const r=parseLineas(t);if(r.length){D.L.splice(i,1,...r);renderHoja()}}}
+$('#bHabla').onclick=()=>mic('main');$('#bCliVoz').onclick=()=>mic('cli');
+
+/* ---------- intérprete local (sin conexión) ---------- */
+const NUM={un:1,uno:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,doce:12,quince:15,veinte:20,treinta:30,cuarenta:40,cincuenta:50,cien:100,medio:.5,media:.5};
+const UNI={metro:'m',metros:'m',m:'m',unidad:'ud',unidades:'ud',hora:'h',horas:'h'};
+const VERB=/^(cambiar|cambio|arreglar|reparar|revisar|instalar|sustituir|poner|montar|quitar)\b/;
+const STOP=new Set(['de','del','la','el','los','las','con','para','y','un','una','tipo','pon','cambiar','cambio','poner','instalar','nuevo','nueva','e','en','a']);
+function matchCat(p){const tk=norm(p).split(/[^a-z0-9]+/).filter(w=>w&&!STOP.has(w));let best=null,bs=0;
+ for(const m of CAT){const dn=norm(m.d);let s=0;for(const w of tk){const root=w.length>4?w.slice(0,-1):w;if(new RegExp('\\b'+root).test(dn))s+=/\d/.test(w)?1.5:1}if(s>bs){bs=s;best=m}}return bs>=1?best:null}
+function parseLineas(text){const out=[];const parts=norm(text).replace(/(\d),(\d)/g,'$1.$2').split(/,|;|\.\s|\s+y\s+(?=\d|un|una|dos|tres|cuatro|cinco|seis|media|medio|el|la|desplaz|mano)|\s+(?:tambien|ademas|mas)\s+/).map(s=>s.trim()).filter(Boolean);
+ for(let p of parts){p=p.replace(/^(para|cliente)\s+[^,]*$/,'');if(!p)continue;let q=1,ud='',m;
+  if(m=p.match(/^(\d+(?:\.\d+)?)\s*(.*)$/)){q=+m[1];p=m[2]}else{const w=p.split(/\s+/);if(NUM[w[0]]!==undefined){q=NUM[w[0]];p=w.slice(1).join(' ')}}
+  if(m=p.match(/^(\S+)(?:\s+(?:de\s+)?(.*))?$/))if(UNI[m[1]]){ud=UNI[m[1]];p=m[2]||''}
+  const verbo=VERB.test(p);
+  if(ud==='h'||/^(mano de obra|trabajo|horas?)b/.test(p)){out.push(mo(q));continue}
+  if(/desplazamiento|viaje|salida/.test(p)){out.push({...dsp(),q});continue}
+  const mt=matchCat(p);if(mt)out.push({c:mt.d,q,ud:ud||mt.u,p:mt.p,v:verbo});
+  else if(p&&!verbo&&p.split(' ').length<=6&&!/^(para|cliente)/.test(p))out.push({c:p.charAt(0).toUpperCase()+p.slice(1),q,ud:ud||'ud',p:0})}
+ /* «cambiar la cisterna, mecanismo de doble descarga»: la frase del trabajo no repite el material */
+ return out.filter(l=>!(l.v&&out.some(o=>o!==l&&!o.v&&o.c===l.c))).map(({v,...l})=>l)}
+function buscaCli(text){const t=norm(text);let best=null,bs=0;for(const c of S.clis){const w=norm(c.nombre).split(/\s+/).filter(x=>x.length>2&&!['comunidad','propietarios','edificio'].includes(x));const s=w.filter(x=>new RegExp('\\b'+x+'\\b').test(t)).length;if(s>bs){bs=s;best=c}}return bs>=1?best:null}
+
+/* ---------- hablar / foto -> presupuesto directo ---------- */
+async function presupuestoDe(text,imgs){const st=$('#st');st.className='status';
+ if(D.estado!=='borrador')D=blank();
+ if(SAMPLE){st.textContent='Preparando el presupuesto…';$('#bTxt').disabled=true;
+  try{const r=await SAMPLE.json(`Eres el ayudante de Toni, fontanero autónomo en Gandia. ${imgs.length?'Mira la foto (parte de trabajo, nota a mano o la avería)':'Lee lo que ha dictado'} y prepara un presupuesto.
+Dictado/nota: """${text}"""
+Mis clientes (id|nombre|teléfono):
+${cliTxt()}
+Mi tarifa (id|descripción|unidad|precio €):
+${catTxt()}
+Mano de obra ${EMP.hora} €/h. Desplazamiento ${EMP.des} €.
+Si la foto es de una avería, propone los materiales y horas típicas para repararla.
+Devuelve SOLO JSON: {"cliente":{"id":"id de mis clientes o null","nombre":"","tel":"","dir":"","pob":""},"trabajo":"descripción breve","lineas":[{"id":"id de la tarifa o null","concepto":"","cantidad":1,"unidad":"m|ud|h","precio":null}]}
+Usa el id de la tarifa cuando encaje y deja precio null. Si no está, pon id null y un precio razonable de mercado. Horas = "Mano de obra" en h.`,{images:imgs,modelTier:'default'});
+   const c=r.cliente||{};const ex=c.id&&S.clis.find(x=>x.id===c.id);
+   if(ex)setCli(ex);else if(c.nombre){const n={id:'C'+uid(),nombre:String(c.nombre),tel:String(c.tel||''),dir:String(c.dir||''),pob:String(c.pob||''),nif:''};S.clis.push(n);save();setCli(n);toast('Cliente nuevo dado de alta: '+n.nombre)}
+   D.trabajo=String(r.trabajo||text);
+   for(const l of r.lineas||[]){const m=l.id&&CAT.find(x=>x.id===l.id);const mo_=/mano de obra/i.test(l.concepto||'');const de=/desplaz/i.test(l.concepto||'');
+    D.L.push(m?{c:m.d,q:+l.cantidad||1,ud:m.u,p:m.p}:{c:String(l.concepto||'Material'),q:+l.cantidad||1,ud:String(l.unidad||'ud'),p:l.precio!=null?r2(l.precio):mo_?EMP.hora:de?EMP.des:0})}
+   st.textContent='Listo. Si algo no cuadra, pulsa «Cambiar».'}
+  catch(e){st.className='status err';st.textContent=e.code==='rate_limited'?'Muchas peticiones seguidas, espera un momento.':'No he podido leerlo; lo hago con el lector sencillo.';if(!imgs.length)local(text)}
+  finally{$('#bTxt').disabled=false}}
+ else if(imgs.length){st.className='status err';st.textContent='Dicta o escribe el trabajo.'}
+ else{local(text);st.textContent='Listo. Si algo no cuadra, pulsa «Cambiar».'}
+ edit=false;if(D.L.length)guardar(true);renderHoja();if(innerWidth<900)$('#hoja').scrollIntoView({behavior:'smooth'})}
+function local(text){const c=buscaCli(text);if(c)setCli(c);D.trabajo=D.trabajo||text.replace(/^para\s+[^,]+,\s*/i,'');D.L.push(...parseLineas(text))}
+function setCli(c){D.cliId=c.id;D.cli={nombre:c.nombre,tel:c.tel,dir:c.dir,pob:c.pob,nif:c.nif||''}}
+$('#bTxt').onclick=()=>{const v=$('#txt').value.trim();if(!v)return $('#txt').focus();$('#live').textContent=v;$('#txt').value='';presupuestoDe(v,[])};
+async function shrink(file){const img=await createImageBitmap(file);const s=Math.min(1,1600/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.85))}
+$('#fFoto').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('#live').textContent='Foto recibida';presupuestoDe($('#txt').value.trim(),[await shrink(f)])};
+
+/* ---------- la hoja ---------- */
+const EMPTY='<div class="hoja"><div class="empty"><span class="e">🧾</span><b>Aquí sale el presupuesto</b><br>Pulsa «Hablar», escríbelo o toca un ejemplo.</div></div>';
+function renderHoja(){if(!D.L.length&&!D.id&&!edit){$('#hoja').innerHTML=EMPTY;return}const t=calc(D),c=D.cli,locked=D.estado==='cobrado'||D.estado==='facturado';
+ const rows=edit?D.L.map((l,i)=>`<tr><td><input data-k="c" data-i="${i}" value="${esc(l.c)}" aria-label="Concepto"></td><td><input class="q num" data-k="q" data-i="${i}" value="${esc(l.q)}" inputmode="decimal" aria-label="Cantidad"></td><td><input class="pr num" data-k="p" data-i="${i}" value="${esc(l.p)}" inputmode="decimal" aria-label="Precio"></td><td><button class="lm" data-i="${i}" title="Dictar esta línea">${MICSVG}</button></td><td><button class="lx" data-x="${i}" title="Quitar línea">×</button></td></tr>`).join('')
+  :D.L.map(l=>`<tr><td>${esc(l.c)}${+l.p?'':' <span class="chip c-facturado">sin precio</span>'}</td><td class="num">${esc(+l.q)} ${esc(l.ud)}</td><td class="num">${eur(l.p)}</td><td class="num"><b>${eur((+l.q||0)*(+l.p||0))}</b></td></tr>`).join('');
+ $('#hoja').innerHTML=`<div class="hoja"><div class="hh"><div><h2>${D.estado==='facturado'||D.estado==='cobrado'?'Factura':'Presupuesto'}</h2><div class="hint">${esc(EMP.nom)} · ${esc(EMP.tel)}</div></div><div class="meta"><b>${esc(D.fnum||D.num||'Nuevo')}</b><br>${fdate(D.fecha)}<br>${chip(D)}</div></div>
+ <div class="hb">${edit?`<label for="eCli">Cliente</label><select id="eCli"><option value="">— Elige cliente —</option>${S.clis.map(k=>`<option value="${esc(k.id)}"${k.id===D.cliId?' selected':''}>${esc(k.nombre)}</option>`).join('')}</select><label for="eTr">Trabajo</label><input id="eTr" value="${esc(D.trabajo)}">`
+  :`<div class="cli"><b>${esc(c.nombre||'Sin cliente')}</b><div>${esc([c.dir,c.pob].filter(Boolean).join(', '))}${c.tel?' · '+esc(c.tel):''}</div></div>${D.trabajo?`<p style="margin:10px 0 0">${esc(D.trabajo)}</p>`:''}`}
+ <table class="${edit?'ed':'vw'}"><thead><tr><th>Concepto</th><th class="num">Cant.</th><th class="num">Precio</th><th class="num">${edit?'':'Importe'}</th>${edit?'<th></th>':''}</tr></thead><tbody>${rows||'<tr><td colspan="5" class="hint">Sin líneas todavía.</td></tr>'}</tbody></table>
+ ${edit?`<div class="row" style="margin-top:10px"><button class="btn y" id="eAddV">${MICSVG.replace('<svg','<svg width="18" height="18"')} Añadir línea hablando</button><button class="btn" id="eAdd">+ Añadir línea</button><span class="row" style="margin-left:auto;flex-wrap:nowrap"><label for="eIva" style="margin:0">IVA</label><select id="eIva" style="width:auto"><option value="21"${D.iva==21?' selected':''}>21 %</option><option value="10"${D.iva==10?' selected':''}>10 % (reparación vivienda)</option></select></span></div>`:''}
+ <div class="tot"><div><span>Base</span><span class="num">${eur(t.base)}</span></div><div><span>IVA ${D.iva} %</span><span class="num">${eur(t.iva)}</span></div><div class="t"><span>Total</span><span class="num">${eur(t.tot)}</span></div></div>
+ ${D.cobro?`<p class="chip c-cobrado">Cobrado el ${fdate(D.cobro.fecha)} · ${esc(D.cobro.metodo)}</p>`:''}</div>
+ <div class="acts">${edit?'<button class="btn p" id="aListo">Listo</button>':`${locked?'':'<button class="btn y" id="aEdit">Cambiar</button>'}<button class="btn wa" id="aWa">WhatsApp</button><button class="btn" id="aPdf">PDF</button>${D.estado==='cobrado'?'':'<button class="btn ok" id="aCob">Cobrar</button>'}${D.estado==='pendiente'?'<button class="btn" id="aRech">Rechazado</button>':''}<button class="btn" id="aNew" style="margin-left:auto">Nuevo</button>`}</div></div>`;
+ micUI()}
+const H=$('#hoja');
+H.addEventListener('input',e=>{const el=e.target;if(el.dataset.k){const l=D.L[+el.dataset.i];l[el.dataset.k]=el.dataset.k==='c'?el.value:+String(el.value).replace(',','.')||0}else if(el.id==='eTr')D.trabajo=el.value});
+H.addEventListener('change',e=>{if(e.target.id==='eCli'){const c=S.clis.find(x=>x.id===e.target.value);if(c)setCli(c)}else if(e.target.id==='eIva'){D.iva=+e.target.value;renderHoja()}else if(e.target.dataset.k)renderHoja()});
+H.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.x!==undefined){D.L.splice(+b.dataset.x,1);renderHoja()}
+ else if(b.classList.contains('lm'))mic('L'+b.dataset.i);
+ else if(b.id==='eAdd'){D.L.push({c:'',q:1,ud:'ud',p:0});renderHoja();$$('#hoja input[data-k="c"]').pop().focus()}
+ else if(b.id==='eAddV'){D.L.push({c:'(dicta la línea)',q:1,ud:'ud',p:0});renderHoja();mic('L'+(D.L.length-1))}
+ else if(b.id==='aEdit'){edit=true;renderHoja()}
+ else if(b.id==='aListo'){D.L=D.L.filter(l=>String(l.c).trim()&&l.c!=='(dicta la línea)');edit=false;if(D.L.length)guardar(true);renderHoja()}
+ else if(b.id==='aWa')wa(D);else if(b.id==='aPdf')pdf(D);else if(b.id==='aCob')abrirPago(D);
+ else if(b.id==='aRech'){guardar(true);S.docs.find(x=>x.id===D.id).estado=D.estado='rechazado';save();renderHoja()}
+ else if(b.id==='aNew'){D=blank();edit=false;$('#live').textContent='';$('#st').textContent='';renderHoja();scrollTo({top:0,behavior:'smooth'})}});
+function guardar(quiet){if(!D.L.length){toast('El presupuesto no tiene líneas');return false}
+ if(!D.id){D.id=uid();D.num='P2026-'+String(++S.seq.P).padStart(4,'0');D.estado='pendiente';S.docs.unshift(JSON.parse(JSON.stringify(D)))}
+ else{const i=S.docs.findIndex(x=>x.id===D.id);S.docs[i]=JSON.parse(JSON.stringify(D))}save();if(!quiet)toast('Guardado '+D.num);return true}
+
+/* ---------- WhatsApp: el presupuesto va escrito, línea a línea ---------- */
+const telWa=t=>{const d=String(t||'').replace(/\D/g,'');return /^[6-9]\d{8}$/.test(d)?'34'+d:d};
+const nom1=c=>(c.nombre||'').trim().split(/\s+/)[0]||'';
+function abrirWa(tel,msg){const a=$('#waLink');a.href='https://wa.me/'+telWa(tel)+'?text='+encodeURIComponent(msg);a.click()}
+function wa(d){if(d===D&&!guardar(true))return;const t=calc(d),fac=d.estado==='facturado'||d.estado==='cobrado';
+ const msg=`Hola ${nom1(d.cli)}, soy Toni (${EMP.nom}). Te paso ${fac?'la factura '+d.fnum:'el presupuesto '+d.num}:\n${d.trabajo?d.trabajo+'\n':''}\n${d.L.map(l=>`• ${l.c}: ${+l.q} ${l.ud} × ${eur(l.p)} = ${eur(l.q*l.p)}`).join('\n')}\n\nBase ${eur(t.base)} + IVA ${d.iva} % ${eur(t.iva)}\n*TOTAL ${eur(t.tot)}*\n\n${fac?`Puedes pagar por Bizum al ${EMP.tel} o por transferencia a ${EMP.iban}.`:'Si te parece bien, contéstame «OK» y quedamos para hacerlo.'} Gracias.`;
+ if(!d.cli.tel)toast('Este cliente no tiene teléfono: elige el chat en WhatsApp');abrirWa(d.cli.tel,msg)}
+function recordar(d){const t=calc(d);d.avisos=[...(d.avisos||[]),today()];save();
+ abrirWa(d.cli.tel,`Hola ${nom1(d.cli)}, soy Toni (${EMP.nom}). Te recuerdo que está pendiente la factura ${d.fnum} del ${fdate(d.ffecha)} por ${eur(t.tot)}. Puedes pagar por Bizum al ${EMP.tel} o por transferencia a ${EMP.iban}. ¡Gracias!`);renderCobros()}
+function preguntar(d){d.avisos=[...(d.avisos||[]),today()];save();abrirWa(d.cli.tel,`Hola ${nom1(d.cli)}, soy Toni (${EMP.nom}). ¿Has podido mirar el presupuesto ${d.num} de ${eur(calc(d).tot)}? Si te va bien, dime qué día te viene mejor.`);renderCobros()}
+
+/* ---------- PDF ---------- */
+async function pdf(d){if(!window.jspdf)return toast('No se ha cargado el generador de PDF');if(d===D&&!guardar(true))return;
+ const {jsPDF}=window.jspdf,t=calc(d),fac=d.fnum&&d.estado!=='pendiente',doc=new jsPDF({unit:'mm',format:'a4'}),W=210;
+ doc.setFillColor(219,237,251);doc.rect(0,0,W,30,'F');doc.setTextColor(7,106,159);doc.setFont('helvetica','bold');doc.setFontSize(18);doc.text(EMP.nom,14,13);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(60);doc.text(`${EMP.tit} · NIF ${EMP.nif} · ${EMP.dir} · Tel. ${EMP.tel}`,14,20);
+ doc.setTextColor(7,106,159);doc.setFont('helvetica','bold');doc.setFontSize(20);doc.text(fac?'FACTURA':'PRESUPUESTO',W-14,14,{align:'right'});doc.setFont('helvetica','normal');doc.setFontSize(10);doc.text(`Nº ${fac?d.fnum:d.num}   ${fdate(fac?d.ffecha:d.fecha)}`,W-14,21,{align:'right'});
+ doc.setTextColor(15,42,61);doc.setFontSize(11);doc.setFont('helvetica','bold');doc.text(d.cli.nombre||'',14,40);doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.text([[d.cli.dir,d.cli.pob].filter(Boolean).join(', '),`NIF: ${d.cli.nif||''}  Tel.: ${d.cli.tel||''}`],14,45);
+ let y=56;if(d.trabajo){const ls=doc.splitTextToSize('Trabajo: '+d.trabajo,W-28);doc.text(ls,14,y);y+=ls.length*4.5+2}
+ doc.autoTable({startY:y,head:[['Concepto','Cant.','Ud.','Precio','Importe']],body:d.L.map(l=>[l.c,String(+l.q),l.ud,eur(l.p),eur(l.q*l.p)]),theme:'grid',styles:{fontSize:9.5},headStyles:{fillColor:[106,85,179]},columnStyles:{1:{halign:'right'},3:{halign:'right'},4:{halign:'right',fontStyle:'bold'}},margin:{left:14,right:14}});
+ y=doc.lastAutoTable.finalY+7;for(const[a,b]of[['Base imponible',eur(t.base)],[`IVA ${d.iva} %`,eur(t.iva)]]){doc.text(a,130,y);doc.text(b,W-14,y,{align:'right'});y+=5.5}
+ doc.setFillColor(233,225,251);doc.rect(126,y-3,W-140,10,'F');doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text('TOTAL',130,y+4);doc.text(eur(t.tot),W-16,y+4,{align:'right'});
+ doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(90);doc.text(fac?(d.cobro?`Cobrada el ${fdate(d.cobro.fecha)} (${d.cobro.metodo}).`:`Pago por Bizum al ${EMP.tel} o transferencia a ${EMP.iban}.`):'Presupuesto válido 30 días.',14,y+18);
+ const name=`${fac?'Factura_'+d.fnum:'Presupuesto_'+d.num}_${(d.cli.nombre||'cliente').replace(/[^\wáéíóúñ]+/gi,'_')}.pdf`;
+ try{const dl=await useCap('downloads');const r=dl&&await dl.save({filename:name,data:doc.output('blob'),mimeType:'application/pdf'});toast(r&&r.status==='saved'?'PDF guardado':'No se guardó el PDF')}catch(e){toast('No se pudo guardar el PDF')}}
+
+/* ---------- cobrar ---------- */
+let pagoDoc=null;
+function abrirPago(d){if(d===D&&!guardar(true))return;pagoDoc=d;$('#pgInfo').textContent=`${d.cli.nombre||'Sin cliente'} · ${eur(calc(d).tot)}`;$('#pgLuego').hidden=d.estado==='facturado';$('#ovPago').hidden=false;$('#ovPago .btn.ok').focus()}
+const cerrarPago=()=>{$('#ovPago').hidden=true;pagoDoc=null};
+function facturar(d){if(!d.fnum){d.fnum='F2026-'+String(++S.seq.F).padStart(4,'0');d.ffecha=today()}}
+function cobrarDoc(metodo){const d=S.docs.find(x=>x.id===pagoDoc.id);facturar(d);if(metodo){d.estado='cobrado';d.cobro={fecha:today(),metodo}}else d.estado='facturado';
+ save();if(D.id===d.id)D=JSON.parse(JSON.stringify(d));toast(metodo?`Cobrado ${eur(calc(d).tot)} · ${metodo}`:`Factura ${d.fnum} pendiente de cobro`);cerrarPago();renderHoja();renderCobros();renderLista()}
+$$('#ovPago [data-m]').forEach(b=>b.onclick=()=>cobrarDoc(b.dataset.m));$('#pgLuego').onclick=()=>cobrarDoc(null);$('#pgNo').onclick=cerrarPago;
+$('#ovPago').onclick=e=>{if(e.target.id==='ovPago')cerrarPago()};addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ovPago').hidden)cerrarPago()});
+
+/* ---------- listas ---------- */
+function abrir(id){const d=S.docs.find(x=>x.id===id);if(!d)return;D=JSON.parse(JSON.stringify(d));edit=false;show('nuevo')}
+function renderLista(){const q=norm($('#q').value);const L=S.docs.filter(d=>!q||norm(d.cli.nombre+' '+d.num+' '+(d.fnum||'')).includes(q));
+ $('#lista').innerHTML=L.map(d=>`<div class="it"><div class="w"><b>${esc(d.cli.nombre||'Sin cliente')}</b><b class="num amt">${eur(calc(d).tot)}</b><small>${esc(d.num)}${d.fnum?' · '+esc(d.fnum):''} · ${fdate(d.fecha)} · ${esc(d.trabajo)}</small></div>${chip(d)}<button class="btn s" data-open="${esc(d.id)}">Abrir</button></div>`).join('')||'<p class="hint">No hay presupuestos.</p>'}
+$('#q').oninput=renderLista;
+const debe=d=>dias((d.avisos&&d.avisos.length?d.avisos[d.avisos.length-1]:d.ffecha))>=7;
+const sinResp=d=>d.estado==='pendiente'&&dias(d.avisos&&d.avisos.length?d.avisos[d.avisos.length-1]:d.fecha)>=5;
+function badge(){const n=S.docs.filter(d=>(d.estado==='facturado'&&debe(d))||sinResp(d)).length;$('#bdg').textContent=n;$('#bdg').hidden=!n}
+function renderCobros(){const pend=S.docs.filter(d=>d.estado==='facturado').sort((a,b)=>a.ffecha.localeCompare(b.ffecha)),pres=S.docs.filter(d=>d.estado==='pendiente'),hech=S.docs.filter(d=>d.estado==='cobrado');
+ const mes=today().slice(0,7),sum=a=>a.reduce((x,d)=>x+calc(d).tot,0);
+ $('#kpis').innerHTML=`<div class="kpi k1"><span>Por cobrar (${pend.length})</span><b>${eur(sum(pend))}</b></div><div class="kpi k2"><span>Cobrado este mes</span><b>${eur(sum(hech.filter(d=>d.cobro.fecha.slice(0,7)===mes)))}</b></div><div class="kpi k3"><span>Presupuestos esperando (${pres.length})</span><b>${eur(sum(pres))}</b></div>`;
+ const av=d=>d.avisos&&d.avisos.length?`último aviso hace ${dias(d.avisos[d.avisos.length-1])} días (${d.avisos.length})`:'sin avisos';
+ $('#cPend').innerHTML=pend.map(d=>`<div class="it${debe(d)?' due':''}"><div class="w"><b>${esc(d.cli.nombre)}</b><b class="num amt">${eur(calc(d).tot)}</b><small>${esc(d.fnum)} · hace ${dias(d.ffecha)} días · ${av(d)}${debe(d)?' · <b>toca recordar</b>':''}</small></div><button class="btn s wa" data-rec="${esc(d.id)}">Recordar</button><button class="btn s ok" data-cob="${esc(d.id)}">Cobrado</button><button class="btn s" data-open="${esc(d.id)}">Ver</button></div>`).join('')||'<p class="hint">Nada pendiente de cobro.</p>';
+ $('#cPres').innerHTML=pres.map(d=>`<div class="it${sinResp(d)?' due':''}"><div class="w"><b>${esc(d.cli.nombre)}</b><b class="num amt">${eur(calc(d).tot)}</b><small>${esc(d.num)} · enviado hace ${dias(d.fecha)} días · ${av(d)}</small></div><button class="btn s wa" data-pre="${esc(d.id)}">Preguntar</button><button class="btn s ok" data-cob="${esc(d.id)}">Aceptado</button><button class="btn s" data-open="${esc(d.id)}">Ver</button></div>`).join('')||'<p class="hint">Ninguno esperando.</p>';
+ $('#cHecho').innerHTML=hech.map(d=>`<div class="it"><div class="w"><b>${esc(d.cli.nombre)}</b><b class="num amt">${eur(calc(d).tot)}</b><small>${esc(d.fnum)} · ${fdate(d.cobro.fecha)} · ${esc(d.cobro.metodo)}</small></div><button class="btn s" data-open="${esc(d.id)}">Ver</button></div>`).join('')||'<p class="hint">Aún no hay cobros.</p>'}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const f=k=>S.docs.find(x=>x.id===b.dataset[k]);
+ if(b.dataset.open)abrir(b.dataset.open);else if(b.dataset.rec)recordar(f('rec'));else if(b.dataset.pre)preguntar(f('pre'));else if(b.dataset.cob)abrirPago(f('cob'))});
+
+/* ---------- clientes ---------- */
+function renderClis(){const q=norm($('#qc').value);$('#clis').innerHTML=S.clis.filter(c=>!q||norm(c.nombre+c.tel+c.pob).includes(q)).map(c=>{const n=S.docs.filter(d=>d.cliId===c.id).length;
+ return`<div class="it"><div class="w"><b>${esc(c.nombre)}</b><small>${esc(c.tel||'sin teléfono')} · ${esc([c.dir,c.pob].filter(Boolean).join(', '))}${n?' · '+n+' trabajos':''}</small></div><button class="btn s wa" data-wcli="${esc(c.id)}">WhatsApp</button><button class="btn s y" data-pcli="${esc(c.id)}">Presupuesto</button></div>`}).join('')}
+$('#qc').oninput=renderClis;
+$('#clis').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=S.clis.find(x=>x.id===(b.dataset.wcli||b.dataset.pcli));if(!c)return;
+ if(b.dataset.wcli)abrirWa(c.tel,`Hola ${nom1(c)}, soy Toni (${EMP.nom}). `);else{D=blank();setCli(c);edit=true;show('nuevo');toast('Cliente puesto: dicta o añade las líneas')}};
+async function altaVoz(t){let c=null;
+ if(SAMPLE){try{c=await SAMPLE.json(`Extrae los datos de un cliente de fontanería de este dictado en español: """${t}""". Escribe el nombre con mayúsculas iniciales y el teléfono como 9 cifras con espacios (600 123 456). Devuelve SOLO JSON {"nombre":"","tel":"","dir":"calle y número","pob":"población","nif":""}`,{modelTier:'quick'})}catch(e){}}
+ if(!c){const tel=(t.match(/(\d[\d\s]{7,}\d)/)||[''])[0].replace(/\s/g,'');const parts=t.replace(/(tel[eé]fono|m[oó]vil)\s*/gi,'').split(/,/).map(s=>s.trim()).filter(Boolean);
+  const dirP=parts.find(p=>/^(c\/|calle|avenida|av\.|plaza|pla[cç]a|camino|passeig|paseo)/i.test(p))||'';const rest=parts.filter(p=>p!==dirP&&!/\d{6,}/.test(p.replace(/\s/g,'')));
+  c={nombre:(rest[0]||'').split(/\s+/).map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' '),tel:tel.replace(/(\d{3})(\d{3})(\d{3})/,'$1 $2 $3'),dir:dirP.replace(/^calle/i,'C/'),pob:rest[1]||'',nif:''}}
+ $('#kNom').value=c.nombre||'';$('#kTel').value=c.tel||'';$('#kDir').value=c.dir||'';$('#kPob').value=c.pob||'';$('#kNif').value=c.nif||'';toast('Revisa los datos y pulsa «Guardar cliente»');$('#kNom').focus()}
+$('#fCli').onsubmit=e=>{e.preventDefault();const c={id:'C'+uid(),nombre:$('#kNom').value.trim(),tel:$('#kTel').value.trim(),dir:$('#kDir').value.trim(),pob:$('#kPob').value.trim(),nif:$('#kNif').value.trim().toUpperCase()};if(!c.nombre)return;
+ S.clis.unshift(c);save();e.target.reset();$('#liveCli').textContent='';renderClis();toast('Cliente '+c.nombre+' guardado')};
+$('#kClr').onclick=()=>{$('#fCli').reset();$('#liveCli').textContent=''};
+
+/* ---------- navegación ---------- */
+function show(v){$$('main>section').forEach(s=>s.hidden=s.id!=='v-'+v);$$('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));
+ if(v==='nuevo')renderHoja();if(v==='lista')renderLista();if(v==='cobros')renderCobros();if(v==='clientes')renderClis();scrollTo({top:0})}
+$$('#nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+show('nuevo');badge();
+const EJ=["Para Laura Pérez, cambiar el grifo de lavabo, 3 metros de tubería de 16, 2 llaves de escuadra, 2 horas y desplazamiento", "Para Carmen Llorca, cambiar el mecanismo de cisterna doble descarga, un latiguillo flexible, 1 hora y desplazamiento", "Para Andrés Soler, termo eléctrico 80 litros, 2 latiguillos flexibles, una llave de paso, 3 horas y desplazamiento", "Para Bar La Plaça, desatascador químico profesional, sifón botella, 2 metros de tubo PVC evacuación 40, 1.5 horas y desplazamiento", "Para Marta Ferrando, plato de ducha resina 120x80, mampara de ducha 120, 2 siliconas sanitarias, 8 horas", "Para Comunidad de Propietarios Edificio Sol, 6 metros de tubo PVC evacuación 110, arqueta registro, 5 horas", "Para Inmobiliaria Safor, grupo de presión 1 CV con calderín, 2 llaves de esfera 1, 4 horas y desplazamiento", "Para Josep Martínez, inodoro completo con cisterna, lavabo porcelana 60, grifo monomando lavabo, sifón botella, válvula desagüe lavabo, 6 horas y desplazamiento"];$$('[data-ej]').forEach(b=>b.onclick=()=>{const v=EJ[+b.dataset.ej];D=blank();edit=false;$('#live').textContent=v;presupuestoDe(v,[])});$('#bReset').onclick=()=>{if(!confirm('¿Volver a los datos de ejemplo? Se borra lo que hayas probado.'))return;S=fresh();save();D=blank();edit=false;$('#live').textContent='';show('nuevo');toast('Datos de ejemplo puestos de nuevo')};
+
+(async()=>{const d=await useCap('dictation');if(!d)return;DIC=d;
+ d.onPartial(({text})=>{const el=target==='cli'?$('#liveCli'):$('#live');if(text)el.textContent=(buf+' '+text).trim()});
+ d.onFinal(({text})=>{buf+=' '+text;const el=target==='cli'?$('#liveCli'):$('#live');el.textContent=buf.trim()});
+ d.onState(({state})=>{if(state==='idle'&&on)fin()})})();
+(async()=>{const s=await useCap('sample');if(s)SAMPLE=s})();
+}
+</script>
+</body></html>
